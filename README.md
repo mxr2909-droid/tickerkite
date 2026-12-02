@@ -51,6 +51,7 @@ Tickerkite opens in the **Terminal** theme: near-black background, cyan accents,
 | FX | Currencies (megatrends and a two-currency compare) | ⌘⌥X |
 | MA | Mergers and acquisitions (deals for US-listed targets, filters and market charts) | ⌥Q |
 | FIN | Fintech (68 US-listed fintechs: index vs the market, sub-sectors, leaders, deals and news) | ⌥N |
+| VAL | Valuation lows (S&P 500 firms at their 1M–max multiple lows, why they might be cheap, and a backtest) | ⌥V |
 | FED | Fed path | ⌘⌥5 |
 | GC | Yield curve | ⌘⌥8 |
 | GP | Graphs | ⌘⌥6 |
@@ -242,6 +243,22 @@ Click a deal for the right pane: buyer, size, offer price per share, sector, and
 **How deals are picked.** A deal counts as fintech when the target or the buyer is on the list, or when the target's SEC industry code (SIC) is a clearly financial one: 6099, 6141, 6153, 6159, 6162, 6163, 6211, 6282, 6200 or 6231. Some codes (7371 to 7374 software and data processing, 6331 and 6411 insurance, 6021 6022 6035 6036 banks) are too broad, because data-processing, gaming and outsourcing firms file under them, so they count only when the company's name has a fintech word in it. Crypto names count under any code. SPAC mergers are left out unless the SPAC is fintech-named. **The limit:** only deals where the target files with the SEC are here (the same limit as the M&A page), and the classification is a rule on codes and names, so a few deals are missed or wrongly included.
 
 The code is `src/fintech-universe.js` (the list), `src/fintech.js` (downloads, cache, IPC), `renderer/fintechstats.js` (returns, indexes, sub-sector statistics, deal classification, news filter; tested), `renderer/fintech.js` with `renderer/fintech.css` (page), and `test/fintech.test.js` with `test/fintechstats.test.js`.
+
+## Valuation lows (VAL)
+
+**VAL** (⌥V, aliases MULT and LOWS) finds current S&P 500 companies whose valuation multiple sits at its lowest in a chosen window, asks why, and tests whether buying such lows has paid. Pick a multiple (P/E, P/S, P/B, P/FCF, EV/Sales, EV/EBIT, EV/EBITDA), a window (1M, 3M, YTD, 1Y, 5Y or MAX, back to about 2010) and a tolerance (exact, 1, 2 or 5%). Six badges on each company show which windows it is at a low in.
+
+**Price or fundamentals.** Each low is split into the part from the share price and the part from the company's earnings, sales or cash flow, and labelled with a driver: de-rating (price fell), growth (the fundamental rose) or both fell. If 30% or more of a sector is at the same low, the row is flagged sector-wide.
+
+**Point-in-time.** Fundamentals count only from the date their SEC filing was made, and use the original, first-reported values, so a past multiple is what an investor could have seen then. EV multiples are n/a for Financials.
+
+**Detail pane.** The multiple's history chart, the percentile of every multiple, trailing-twelve-month fundamentals, peers (same sub-industry, else sector) and a "Why might it be cheap?" list: 8-K items (restatement, auditor change, restructuring, impairment, officer changes; one is routine, two or more is turnover), late filings, 13D filings, insider open-market trades (10b5-1 plans taken into account), Nasdaq analyst data (earnings surprises, estimate revisions, price target and rating trend, forward P/E), Google News headlines tagged by theme, and the app's own fundamental flags. A heuristic verdict reads earnings-driven, likely explained or no obvious public reason found.
+
+**Backtest.** Month-ends since about 2010: the forward 1, 3, 6 and 12 month total-return excess of the companies at a low against the equal-weight average of all companies with a valid value that day, and against SPY. Newey-West t-stats (hidden under 20 months), quintiles, splits by driver, context, momentum and sector, results by year and an equity curve. **The limits:** only today's S&P 500 members are tested (survivorship bias), SEC data starts 2009 to 2011, filing dates lag the period, restatements are ignored, and the verdict warns about multiple testing. Early runs showed no reliable edge; the one lead, P/S at all-time lows, is a lead and not proof.
+
+**Where the data comes from.** Wikipedia's List of S&P 500 companies (members, re-read weekly), SEC company facts, submissions and Form 4 filings (the User-Agent carries a contact email), Yahoo daily prices since 2009, Nasdaq's analyst endpoints (earnings surprise, forecast, target price) and Google News. The first build takes about 3 minutes for roughly 500 companies, then updates are incremental. Caches are `multiples-*.json` in the app's data folder (about 30 MB). **Known gaps:** about 20 companies (mostly utilities and REITs such as C, DUK, SO, NEE and PLD) whose SEC feed stops early get no multiples (a 200-day staleness rule); Visa and BRK-B are mostly empty (per-class shares); EV/EBIT and EV/EBITDA are missing for companies without operating income (for example XOM).
+
+The code is `src/multiples.js` (downloads, cache, IPC), `src/multiples-math.js` (multiples, lows, decomposition, backtest; tested), `renderer/multiples.js`, `renderer/multiplescharts.js` and `renderer/multiples.css` (page), and `test/multiples.test.js`.
 
 ## Currencies (FX)
 
@@ -452,6 +469,8 @@ src/mna.js           mergers and acquisitions: SEC deal filings folded into deal
 src/mna-alerts.js    M&A deal alerts: matching rules, seen deals, notifications
 src/fintech-universe.js  the fintech list: companies, sub-sectors, benchmarks (edit this to change the page)
 src/fintech.js       fintech page: Nasdaq market values, Yahoo closes, cache, data-health row
+src/multiples.js     valuation lows page: S&P 500 list, SEC and Yahoo history, Nasdaq analyst data, cache, IPC
+src/multiples-math.js  multiples, window lows, price-vs-fundamentals split, backtest and t-stats
 src/breadth.js       market breadth: share rising, above 50-day average, new highs and lows, equal-weight vs cap-weight
 src/montecarlo.js    portfolio Monte Carlo: block-bootstrap simulation, percentile paths, outperformance histogram, saved custom portfolios
 src/macro/           scorecards: indicators, data downloads, scoring, default weights
@@ -464,6 +483,7 @@ src/news/parse.js    RSS/Atom parser (no dependencies)
 src/news/rank.js     clustering, tagging and impact scoring
 renderer/fintechstats.js  fintech math: returns, indexes, sub-sector stats, deal classifier, news filter
 renderer/fintech.js + fintech.css  the Fintech page
+renderer/multiples.js + multiplescharts.js + multiples.css  the Valuation lows page
 renderer/            the terminal UI (HTML/CSS/JS); theme.js + terminal.css + chrome.js are the Terminal theme
 test/                parser and ranking tests (npm test)
 ```

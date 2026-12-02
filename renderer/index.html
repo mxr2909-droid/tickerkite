@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="mnacharts.css">
 <link rel="stylesheet" href="mnaalerts.css">
 <link rel="stylesheet" href="fintech.css">
+<link rel="stylesheet" href="multiples.css">
 <link rel="stylesheet" href="map.css">
 <link rel="stylesheet" href="factor.css">
 <link rel="stylesheet" href="warn.css">
@@ -66,6 +67,7 @@
             <button type="button" role="menuitemradio" data-p="fx" aria-selected="false">Currencies<kbd>⌘⌥X</kbd></button>
             <button type="button" role="menuitemradio" data-p="mna" aria-selected="false">M&amp;A<kbd>⌥Q</kbd></button>
             <button type="button" role="menuitemradio" data-p="fintech" aria-selected="false">Fintech<kbd>⌥N</kbd></button>
+            <button type="button" role="menuitemradio" data-p="multiples" aria-selected="false">Valuation lows<kbd>⌥V</kbd></button>
             <button type="button" role="menuitemradio" data-p="curve" aria-selected="false">Yield curve<kbd>⌘⌥8</kbd></button>
             <button type="button" role="menuitemradio" data-p="fed" aria-selected="false">Fed path<kbd>⌘⌥5</kbd></button>
             <button type="button" role="menuitemradio" data-p="graphs" aria-selected="false">Graphs<kbd>⌘⌥6</kbd></button>
@@ -113,6 +115,7 @@
     <div class="list num mc-only" id="mc" aria-label="Portfolio Monte Carlo"></div>
     <div class="list num mna-only" id="mna" aria-label="Mergers and acquisitions"></div>
     <div class="list num fintech-only" id="fintech" aria-label="Fintech"></div>
+    <div class="list num multiples-only" id="multiples" aria-label="Valuation lows"></div>
     <div class="secbar news-only">
       <div class="l"><b>Top Ranked News</b><span>|</span><em id="more">More »</em></div>
       <div class="toggle" id="mode">
@@ -149,6 +152,7 @@
   <aside class="detail mc-only" id="mcdetail" aria-label="Portfolio Monte Carlo detail"></aside>
   <aside class="detail mna-only" id="mnadetail" aria-label="Mergers and acquisitions detail"></aside>
   <aside class="detail fintech-only" id="fintechdetail" aria-label="Fintech detail"></aside>
+  <aside class="detail multiples-only" id="multiplesdetail" aria-label="Valuation lows detail"></aside>
 </div>
 <script src="ui.js"></script>
 <script src="company.js"></script>
@@ -182,6 +186,8 @@
 <script src="../src/fintech-universe.js"></script>
 <script src="fintechstats.js"></script>
 <script src="fintech.js"></script>
+<script src="multiplescharts.js"></script>
+<script src="multiples.js"></script>
 <script src="command.js"></script>
 <script src="chrome.js"></script>
 <script src="app.js"></script>
