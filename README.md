@@ -289,6 +289,16 @@ The code is `src/sectors-universe.js` (sectors, sub-sectors, add-ons, benchmarks
 
 The code is `src/multiples.js` (downloads, cache, IPC), `src/multiples-math.js` (multiples, lows, decomposition, backtest; tested), `renderer/multiples.js`, `renderer/multiplescharts.js` and `renderer/multiples.css` (page), and `test/multiples.test.js`.
 
+## RIF bridge (optional)
+
+If the RIF research app's `moat` command is installed (default `~/code/rif/.venv/bin/moat`, or set `"rifPath"` in `prefs.json`), Tickerkite links to it. **Without RIF nothing changes: no buttons, no settings, no background work.**
+
+- **→ RIF** on watchlist rows (hover), Valuation lows rows and the Company page header runs `moat add SYM --status watchlist` (no data pull: RIF's daily refresh fetches it). Tickers already in RIF show "In RIF".
+- **Alerts:** at launch and hourly, `moat signals --json` is read; new BUY, TARGET HIT, DERATING and OPPORTUNITY signals become notifications ("RIF BUY: MA") in the alerts inbox, which open that company's page. The first run only records what exists.
+- **Daily refresh:** once per weekday after 16:30 New York time, `moat refresh` then `moat check` run in the background (30 minute limit). Last run and any error show in Settings, RIF.
+- It only runs the `moat` program (no shell) and never reads RIF's database. `SEC_USER_AGENT` is taken from the environment, else built from the SEC contact email you gave Tickerkite.
+- State is in `rif.json` in the data folder.
+
 ## Currencies (FX)
 
 Under **MARKETS**, next to the heatmap. The top shows plain-language megatrend cards: where the dollar index sits in its range since 1985, how many currencies are above their 200-day average against the dollar, the five-year winners and losers, and currencies stretched near the bottom or top of their history. **Compare** charts any two currencies (or USD) from 1 month to the full history as a cross rate (how much of B one A buys) or as both against the dollar rebased to 100; the right pane gives the change, high, low and where the rate sits in its range. The table lists the dollar index and 17 currencies with returns, annualized 5Y and 10Y, and distance from the 200-day average; click a row to chart it. Data is Yahoo Finance's free daily and weekly closes (unofficial, delayed). Keys: **⌥X** opens the page, **R** reloads.

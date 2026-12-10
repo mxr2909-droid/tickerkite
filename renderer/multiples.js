@@ -274,11 +274,12 @@
     const head = [["sym", "SYM"], ["name", "NAME", "c-nm"], ["sector", "SECTOR", "c-sec"], ["value", "NOW", "r"], ["low", "LOW", "r"], ["offLow", "OFF LOW", "r"], ["pctile", "PCTILE", "c-pc"],
       ...WINDOWS.map((w) => [`w:${w}`, w, `c-b${w === P.window ? " cur" : ""}`]),
       ["mult", `Δ ${mt.short}`, "r"], ["num", `Δ ${numLabel()}`, "r"], ["den", `Δ ${denLabel()}`, "r"], ["driver", "DRIVER", "c-dr"], ["sw", "SECT@LOW", "r c-sw"], ["cap", "MKT CAP", "r"]];
+    const rif = !!window.TkRif?.enabled();
     const th = head.map(([k, l, c = ""]) => {
       const sk = k.startsWith("w:") ? "lows" : k, on = P.sort === sk;
       const tip = { mult: `Change in ${mt.short} over the ${WIN_WORD[P.window]} window`, num: `Change in ${M().evBased ? "enterprise value" : "share price"} over the window`, den: `Change in ${denWord()} (trailing twelve months) over the window`, pctile: "Share of the window's values below today's (0 = at the low)", offLow: "How far above the window low", sw: "Share of the same sector's firms at this low; 30% or more is sector-wide", lows: "Lit when the multiple is at that window's low" }[sk] || "";
       return `<th data-sort="${sk}" class="${c}${on ? " on" : ""}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(l)}${on ? (P.desc ? " ▼" : " ▲") : ""}</th>`;
-    }).join("");
+    }).join("") + (rif ? `<th class="c-rif" title="Send to RIF"></th>` : "");
     const body = list.map((r) => {
       const fin = mt.evBased && r.sector === "Financials" && r.value == null;
       return `<tr data-sym="${esc(r.sym)}" class="${r.sym === P.sel ? "sel" : ""}${r.atLow ? " at" : ""}">
@@ -288,7 +289,7 @@
         <td class="r ${cls(r.chg?.mult)}">${pct(r.chg?.mult)}</td><td class="r ${cls(r.chg?.num)}">${pct(r.chg?.num)}</td><td class="r ${cls(r.chg?.den)}">${pct(r.chg?.den)}</td>
         <td class="c-dr">${driverTag(r.driver)}</td>
         <td class="r c-sw${r.sectorWide ? " wide" : ""}" title="${ok(r.sectorShare) ? `${pctU(r.sectorShare)} of ${esc(r.sector)} at this low${r.sectorWide ? ": sector-wide" : ""}` : ""}">${r.sectorWide ? "◆ " : ""}${ok(r.sectorShare) ? pctU(r.sectorShare) : "—"}</td>
-        <td class="r">${money(r.cap)}</td></tr>`;
+        <td class="r">${money(r.cap)}</td>${rif ? `<td class="c-rif">${window.TkRif.button(r.sym)}</td>` : ""}</tr>`;
     }).join("");
     const n = (P.scan?.rows || []).length, atLow = (P.scan?.rows || []).filter((r) => r.atLow).length;
     let empty = "";
@@ -598,7 +599,7 @@
     else {
       const e = P.firm[`${sym}|${P.metric}`], r = rowOf(sym);
       const name = e?.data?.name || r?.name || "";
-      const actions = `<div class="openrow mv-acts"><button type="button" class="open" data-act="company">COMPANY PAGE <span>›</span></button><button type="button" class="mv-btn" data-act="chart">CHART</button><button type="button" class="mv-btn" data-act="watch">+ WATCHLIST</button></div>`;
+      const actions = `<div class="openrow mv-acts"><button type="button" class="open" data-act="company">COMPANY PAGE <span>›</span></button><button type="button" class="mv-btn" data-act="chart">CHART</button><button type="button" class="mv-btn" data-act="watch">+ WATCHLIST</button>${window.TkRif?.button(sym, "mv-btn") || ""}</div>`;
       if (!e || e.loading) html = `<div class="dhead"><span class="code">${esc(sym)}</span><span class="nm">${esc(name)}</span></div>${window.WireUI.skeleton("chart")}`;
       else if (e.err) html = `<div class="dhead"><span class="code">${esc(sym)}</span><span class="nm">${esc(name)}</span></div>${window.WireUI.error(e.err, 'data-act="refirm"')}${actions}`;
       else {
@@ -659,6 +660,7 @@
   function setHorizon(h) { P.horizon = h; save(); renderBt(); }
 
   // ---------- events ----------
+  document.addEventListener("tkrif", () => { render(); renderDetail(); });
   const at = (e, sel) => { const el = e.target?.closest?.(sel); return el && (root.contains(el) || pane.contains(el)) ? el : null; };
   async function common(e) {
     const u = at(e, "[data-url]"); if (u) { api?.open?.(u.dataset.url); return true; }

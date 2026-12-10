@@ -18,7 +18,7 @@ const PAGE_MODULES = {
   calendar: require("./calendar"), markets: require("./markets"), 
   fed: require("./fed"), graphs: require("./graphs"), recession: require("./recession"),
   board: require("./board"), releases: require("./releases"), portfolio: require("./portfolio"), brief: require("./brief"),
-  mna: require("./mna"), companypage: require("./companypage"), curve: require("./curve"), fx: require("./fx"), sectormap: require("./sectormap"), command: require("./command"), factor: require("./factor"), monitors: require("./monitors"), screen: require("./screen"), montecarlo: require("./montecarlo"), sectors: require("./sectors"), multiples: require("./multiples")
+  mna: require("./mna"), companypage: require("./companypage"), curve: require("./curve"), fx: require("./fx"), sectormap: require("./sectormap"), command: require("./command"), factor: require("./factor"), monitors: require("./monitors"), screen: require("./screen"), montecarlo: require("./montecarlo"), sectors: require("./sectors"), multiples: require("./multiples"), rif: require("./rif")
 };
 const bus = new EventEmitter(); // "news" | "quotes" | "scores" after each refresh, for page modules
 const { INDICATORS, SECTIONS, RECESSIONS } = require("./macro/indicators");

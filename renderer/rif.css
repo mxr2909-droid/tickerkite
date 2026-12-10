@@ -1,0 +1,14 @@
+/* RIF bridge buttons (renderer/rif.js). Only ever rendered when RIF is installed. */
+.rif-b,.rif-in{font:inherit;font-size:10px;line-height:1;letter-spacing:.03em;border-radius:var(--r);padding:2px 5px;white-space:nowrap;font-family:var(--sans)}
+.rif-b{background:none;color:var(--accent);border:1px solid var(--line-2);cursor:pointer}
+.rif-b:hover:not(:disabled){border-color:var(--accent);color:var(--fg-strong)}
+.rif-b:disabled{opacity:.6;cursor:default}
+.rif-in{color:var(--dimmer);border:1px solid transparent}
+.wq .wr{position:absolute;right:18px;top:2px}
+.wq .wr{opacity:0;background:var(--surface-3)}
+.wq:hover .wr,.wq:focus-within .wr,.wq .wr:focus-visible{opacity:1}
+.c-rif{text-align:right;white-space:nowrap}
+.co-px{display:flex;align-items:center;gap:8px}
+.co-rif{font-size:11px;padding:4px 8px}
+.mv-btn.rif-b{font-size:11.5px;padding:6px 10px;color:var(--fg);letter-spacing:0}
+.mv-btn.rif-in{font-size:11.5px;padding:6px 10px}

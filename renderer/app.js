@@ -380,7 +380,8 @@
   function quoteRow(q, cur, watch = null) {
     const name = watch ? watch.name : q.label;
     const attrs = `class="q${watch ? " wq" : ""}${q.sym === cur ? " on" : ""}" data-sym="${esc(q.sym)}" tabindex="0" role="button" title="${esc(name)}: click for chart, momentum and drivers"`;
-    const rm = watch ? `<button type="button" class="wx" data-rm="${esc(q.sym)}" title="Remove ${esc(q.sym)} from watchlist" aria-label="Remove ${esc(q.sym)} from watchlist">×</button>` : "";
+    const rif = watch ? window.TkRif?.button(q.sym, "wr") || "" : "";
+    const rm = rif + (watch ? `<button type="button" class="wx" data-rm="${esc(q.sym)}" title="Remove ${esc(q.sym)} from watchlist" aria-label="Remove ${esc(q.sym)} from watchlist">×</button>` : "");
     const nm = watch && watch.name && watch.name !== q.sym ? `<span class="nm">${esc(watch.name)}</span>` : "";
     if (q.last == null) return `<div ${attrs}><span class="lb">${esc(q.label)}</span><span class="px dim">—</span><span class="pc dim"></span>${nm}${rm}</div>`;
     const up = q.chg >= 0;
@@ -416,6 +417,7 @@
     $("#list").innerHTML = `<div class="empty">Run this page inside the Tickerkite app (npm start) to load live feeds.</div>`;
     return;
   }
+  document.addEventListener("tkrif", renderWatch);
   api.onNews(applyNews);
   api.onQuotes(renderQuotes);
   api.onSelect((id) => {

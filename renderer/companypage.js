@@ -342,7 +342,7 @@
     const q = d?.quote, ch = C.chart, prev = ch?.points?.[ch.points.length - 2]?.c; // yesterday's close (1Y chart is daily)
     const dayPct = q?.price != null && prev ? q.price / prev - 1 : null;
     const head = `<div class="co-head"><div><div class="co-sym">${esc(C.sym)}${d?.profile?.exchanges?.length ? ` <em>${esc(d.profile.exchanges[0])}</em>` : ""}</div><h2>${esc(name || C.sym)}</h2></div>
-      <div class="co-px">${q?.price != null ? `<b>${num(q.price)}</b> <span class="dim">${esc(q.currency || "")}</span> ${dayPct != null ? `<span class="${cls(dayPct)}">${pct(dayPct, 2)}</span>` : ""}` : ""}</div></div>
+      <div class="co-px">${window.TkRif?.button(C.sym, "co-rif") || ""}${q?.price != null ? `<b>${num(q.price)}</b> <span class="dim">${esc(q.currency || "")}</span> ${dayPct != null ? `<span class="${cls(dayPct)}">${pct(dayPct, 2)}</span>` : ""}` : ""}</div></div>
       <nav class="co-tabs">${TABS.map(([k, l]) => `<button type="button" data-tab="${k}" aria-selected="${k === C.tab}">${l}</button>`).join("")}</nav>`;
     let body;
     if (C.tab === "notes") body = notesTab(); // works without SEC data (needs no contact email)
@@ -359,6 +359,8 @@
     const newPeer = $("#copeerin"); if (newPeer) { newPeer.value = typed; if (hadPeer) newPeer.focus(); }
     const fs = el.querySelector(".co-fs-wrap"); if (fs) fs.scrollLeft = fs.scrollWidth; // latest period in view
   }
+
+  document.addEventListener("tkrif", () => { if (C.active && C.sym) render(); });
 
   function renderDetail() {
     if (!C.active || window.WireInstrument?.isOpen()) return;

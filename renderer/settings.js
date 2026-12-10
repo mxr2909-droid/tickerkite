@@ -86,6 +86,7 @@
           ${st.finnhub.set ? `<div class="wset-row"><span class="wset-state">Finnhub key ${esc(st.finnhub.masked)} · in use</span><button type="button" class="ghost" data-act="rmkey">Remove</button></div>`
             : `<form class="wset-row" data-form="finnhub"><input name="key" placeholder="Finnhub API key" aria-label="Finnhub API key" spellcheck="false" autocomplete="off"><button type="submit">Save</button></form>`}
           <p class="wset-note">The key is stored in your macOS Keychain and sent only to finnhub.io.</p></section>
+        ${window.TkRif?.settingsHtml() || ""}
         <section><h3>About</h3><p>Tickerkite ${esc(st.version)}</p>
           <div class="wset-row"><button type="button" class="ghost" data-act="updates">Check for updates</button><button type="button" class="ghost" data-act="terms">License Agreement</button>
           <button type="button" class="ghost" data-act="privacy">Privacy Policy</button><button type="button" class="ghost" data-act="sources">Data Sources</button></div></section>`;
@@ -161,6 +162,7 @@
     if (e.key === "Escape" && S.view && !S.view.startsWith("gate-")) { e.stopPropagation(); S.view = null; render(); }
   }, true);
 
+  document.addEventListener("tkrif", () => { if (S.view === "settings") render(); });
   api.page.on("settings:open", (v) => open(v || "settings"));
   api.page.on("license:update", (l) => { S.license = l; settle(); });
   (async () => { S.settings = await call("settings:get"); S.license = S.settings.license; settle(); })();

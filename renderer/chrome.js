@@ -90,7 +90,7 @@
   ipop.className = "fb-hpop fb-ipop"; ipop.hidden = true; ipop.setAttribute("role", "dialog"); ipop.setAttribute("aria-label", "Alerts inbox");
   document.body.append(ipop);
   const BB = bar.querySelector("#fbBell");
-  const KIND = { news: "NEWS", watchlist: "WATCHLIST", monitor: "RISK", release: "DATA", earnings: "EARNINGS", screen: "SCREEN", deal: "DEALS", other: "ALERT" };
+  const KIND = { news: "NEWS", watchlist: "WATCHLIST", monitor: "RISK", release: "DATA", earnings: "EARNINGS", screen: "SCREEN", deal: "DEALS", rif: "RIF", other: "ALERT" };
   let IB = { items: [], unread: 0 }, ikind = "";
   const when = (t) => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
   function paintInbox() {
@@ -118,6 +118,7 @@
     const item = IB.items.find((x) => x.id === it.dataset.ib); if (!item) return;
     window.wire.page.invoke("inbox:read", [item.id]);
     if (item.story) window.wire.showStory(item.story);
+    else if (item.sym && item.kind === "rif") window.WireCompanyPage?.open(item.sym);
     else if (item.sym) window.WireApp?.openInstrument(item.sym);
     else if (item.page) window.WireApp?.setPage(item.page);
     if (item.story || item.sym || item.page) { ipop.hidden = true; BB.setAttribute("aria-expanded", "false"); }
