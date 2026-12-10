@@ -37,6 +37,23 @@ test("first run seeds everything as seen and announces nothing; later runs annou
   assert.ok(d.seen.includes("GE|2026-12-08|DERATING") && !d.first);
 });
 
+test("a signal that repeats day after day is announced once; it alerts again after a week's gap", () => {
+  const seen = R.diffSignals([], null).seen;
+  const d1 = R.diffSignals(R.parseSignals(JSON.stringify([row({ date: "2026-12-07" })])), seen);
+  assert.deepStrictEqual(d1.fresh.map((s) => s.date), ["2026-12-07"]);
+  const d2 = R.diffSignals(R.parseSignals(JSON.stringify([row({ date: "2026-12-07" }), row({ date: "2026-12-08" })])), d1.seen);
+  assert.deepStrictEqual(d2.fresh, []);
+  // a different kind for the same ticker is still news
+  const d3 = R.diffSignals(R.parseSignals(JSON.stringify([row({ date: "2026-12-08", signal: "TARGET_HIT" })])), d2.seen);
+  assert.deepStrictEqual(d3.fresh.map((s) => s.signal), ["TARGET_HIT"]);
+  // back after more than a week without it: news again
+  const d4 = R.diffSignals(R.parseSignals(JSON.stringify([row({ date: "2026-12-17" })])), d3.seen);
+  assert.deepStrictEqual(d4.fresh.map((s) => s.date), ["2026-12-17"]);
+  // two days of a new run arriving in one poll: one alert
+  const d5 = R.diffSignals(R.parseSignals(JSON.stringify([row({ ticker: "V", date: "2026-12-09" }), row({ ticker: "V", date: "2026-12-08" })])), d4.seen);
+  assert.deepStrictEqual(d5.fresh.map((s) => s.date), ["2026-12-08"]);
+});
+
 test("an empty first poll still counts as seeded; the seen list is capped, newest kept", () => {
   assert.strictEqual(R.diffSignals([], null).seen.length, 0);
   assert.ok(Array.isArray(R.diffSignals([], null).seen));

@@ -15,6 +15,7 @@ const { execFile } = require("child_process");
 const STATE_FILE = "rif.json";
 const SEEN_MAX = 2000;
 const SINCE_DAYS = 7;
+const RUN_DAYS = 7; // a signal that repeats within this many days is the same run, not a new alert
 const MAX_NOTES = 5;
 const POLL_MS = 60 * 60 * 1000;
 const TICK_MS = 10 * 60 * 1000;
@@ -84,14 +85,27 @@ function parseTickers(text) {
  * because RIF re-inserts a day's signals (new ids) every time `moat check` runs.
  */
 function diffSignals(signals, seen) {
-  const list = Array.isArray(signals) ? signals : [];
+  // Oldest first, so an earlier day in the same poll counts as "already running" for a later one.
+  const list = (Array.isArray(signals) ? signals : []).slice().sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
   const had = Array.isArray(seen);
   const known = new Set(had ? seen : []);
+  // A signal that keeps firing (a stock stays at BUY for days gets a new row each day) is announced once:
+  // a new key is only news if the same ticker and kind wasn't seen in the RUN_DAYS before it.
+  const lastSeen = new Map(); // "SYM|KIND" -> latest date seen
+  const note = (key) => {
+    const [sym, date, kind] = String(key).split("|");
+    const k = `${sym}|${kind}`;
+    if (date && !(lastSeen.get(k) >= date)) lastSeen.set(k, date);
+  };
+  for (const k of known) note(k);
   const fresh = [];
   for (const s of list) {
     if (known.has(s.key)) continue;
+    const prev = lastSeen.get(`${s.sym}|${s.signal}`);
+    const running = prev && Date.parse(s.date) - Date.parse(prev) <= RUN_DAYS * 864e5;
     known.add(s.key);
-    if (had) fresh.push(s);
+    note(s.key);
+    if (had && !running) fresh.push(s);
   }
   return { fresh, seen: [...known].slice(-SEEN_MAX), first: !had };
 }
