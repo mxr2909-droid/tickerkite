@@ -213,6 +213,10 @@
   const QS = new URLSearchParams(location.search), SOLO = QS.get("solo") === "1";
   if (SOLO) document.documentElement.classList.add("solo");
   function setPage(p) {
+    // the Sectors page took over the Fintech page: "fintech" (old links, saved last page, ⌘K FIN) opens its Fintech
+    // deep dive, and "sectors:<id>" opens a given sector
+    const sm = /^(?:fintech$|sectors:(\w+)$)/.exec(p || "");
+    if (sm && PAGES.sectors) { window.WireSectors?.pick(sm[1] || "fintech"); p = "sectors"; }
     if (p !== "news" && !PAGES[p]) return;
     if (window.WireInstrument.isOpen()) window.WireInstrument.close();
     PAGES[S.page]?.hide?.();

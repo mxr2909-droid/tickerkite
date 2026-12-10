@@ -50,7 +50,7 @@ Tickerkite opens in the **Terminal** theme: near-black background, cyan accents,
 | MAP | Sector map (sectors that open into their companies, 2D or 3D) | ⌥H |
 | FX | Currencies (megatrends and a two-currency compare) | ⌘⌥X |
 | MA | Mergers and acquisitions (deals for US-listed targets, filters and market charts) | ⌥Q |
-| FIN | Fintech (68 US-listed fintechs: index vs the market, sub-sectors, leaders, deals and news) | ⌥N |
+| SEC | Sectors (a deep dive into each of 14 sectors, Fintech included: index vs the market, sub-sectors, leaders, deals and news; FIN opens Fintech) | ⌥N |
 | VAL | Valuation lows (S&P 500 firms at their 1M–max multiple lows, why they might be cheap, and a backtest) | ⌥V |
 | FED | Fed path | ⌘⌥5 |
 | GC | Yield curve | ⌘⌥8 |
@@ -61,7 +61,7 @@ Tickerkite opens in the **Terminal** theme: near-black background, cyan accents,
 
 Each page has a header strip (code, title and status on the left, **PULLED N MINUTES AGO** on the right) and a footer with its keys. The same codes work in the ⌘K bar. The older slate/indigo look is still there as **Classic**: switch with **View › Switch Theme** (⌘⌥T) or **Settings › Appearance**. The choice is remembered on this Mac. In Classic, the top bar works as described next.
 
-The top bar has seven entries: **Brief · News · Portfolio · Markets ▾ · Fintech · Macro ▾ · Company**. **Markets ▾** opens Markets, Yield curve, Fed path and Graphs; **Fintech** opens the Fintech page (FIN, ⌥N); **Macro ▾** opens Scorecards and Calendar. A group shows the page you're on. The ⌘⌥0–9 shortcuts, the ⌘K command bar and reopening on your last page work as before. While a page loads it shows placeholder rows, and a failed download says so with a **Try again** button.
+The top bar's main entries are **Brief · News · Portfolio · Markets ▾ · Macro ▾ · Company**. **Markets ▾** opens Markets, the Sector map, Currencies, M&A, **Sectors** (SEC, ⌥N; the Terminal theme's function-code bar gives it its own **SECTORS** tab, where Fintech used to be), Valuation lows, Yield curve, Fed path and Graphs; **Macro ▾** opens Scorecards and Calendar. A group shows the page you're on. The ⌘⌥0–9 shortcuts, the ⌘K command bar and reopening on your last page work as before. While a page loads it shows placeholder rows, and a failed download says so with a **Try again** button.
 
 | Key | Action |
 |---|---|
@@ -93,7 +93,13 @@ Type a ticker into **+ add ticker** in the sidebar and press Enter. Any Yahoo Fi
   - **Valuation**: market cap, P/E (delayed price ÷ trailing-twelve-month diluted EPS) and price/sales, plus where today's P/E sits in its 5-year range.
   - **Fundamentals**: TTM revenue, net income, EPS, gross and operating margin, cash, total debt and shares outstanding.
   - **The last 8 quarters**.
-- **Notes** tab (key 7): your own free-text note per ticker, private to this Mac, saved as you type in `company-notes.json`; the Overview shows it under "Your note".
+- **Company page (DES)** Overview, top to bottom. Each section loads on its own and a failed source shows a plain message in that section only:
+  - **Key financials**: market cap, P/E and P/S, then revenue, gross margin, operating margin, net income, diluted EPS (all twelve months to the latest quarter, each against a year earlier), free cash flow, cash, debt and net debt/net cash. It names the period end and links the 10-Q or 10-K it comes from. Free cash flow (operating cash flow minus capital spending) is the latest fiscal year only, because 10-Qs report cash flow year-to-date. A line the company stopped reporting shows "—", never an old period. Banks have no revenue or gross margin line in this data.
+  - **Last earnings**: report date, EPS against the consensus (beat, miss or in line, surprise %), the filed quarter's revenue and EPS against the same quarter a year earlier, the last 4 quarters' surprises, the stock move around the report, the next report date, and a link to the earnings 8-K (item 2.02). The consensus and surprise table are Nasdaq's, usually on adjusted EPS, so they can differ from the GAAP EPS in the filing; there is no revenue consensus. The filed quarter is matched to the quarter reported: if the 10-Q or 10-K isn't in yet it says so instead of showing the previous quarter. The stock move is the last close before the report date to the first close after it (so it covers a before-open or after-close release plus about a day of ordinary movement). Fourth-quarter figures are the full year minus nine months.
+  - **Compared with peers**: this company's P/E, EV/Sales, EV/EBITDA and P/S against the peer median, linking to the Comps tab.
+  - **Latest headlines** (and the **News** tab): Tickerkite's own feed merged with Google News results for the last 30 days, duplicates removed, newest first, with source and time. Google results are cached for about an hour; links open in your browser.
+- **Comps** tab (key 3): the company against about 6 peers, with market cap, P/E, EV/Sales, EV/EBITDA, P/S, revenue growth (twelve months against the twelve before, restated figures) and operating margin, a peer median row (the company itself left out) and the company's premium or discount to the median for each multiple. Default peers are the same Nasdaq industry, closest by market value (log distance), skipping the company's other share classes, preferreds, units, warrants and names without current 10-Q/10-K figures (the next candidate is taken); if the industry has too few it fills from the same sector. Type a ticker and press **Add peer**, click **×** to remove one, or **Reset to default peers**; the list is saved per symbol in `companyextra-peers.json`. Click a peer to open its page. Multiples are today's price against the latest filed twelve months; a loss or missing figure shows "—", and EV multiples are blank for Financials. SEC data is fetched about 4 requests a second with the contact User-Agent; only the extracted figures are cached for 24 hours (`companyextra-funds.json`, `companyextra-screener.json`). Nasdaq's industries can be coarse (Apple's is "Computer Manufacturing"), and the peers it gives are not always like-for-like; use Add peer to fix that.
+- **Notes** tab (key 8): your own free-text note per ticker, private to this Mac, saved as you type in `company-notes.json`; the Overview shows it under "Your note".
 - Fundamentals come from SEC EDGAR 10-Q/10-K filings (free, no key). Tickerkite caches them for 24 hours in `company-cache.json`.
   - The fourth quarter only appears inside the annual report, so it's worked out as the annual figure minus the first nine months, marked `*`.
   - Per-share figures are adjusted for stock splits.
@@ -221,28 +227,51 @@ The code is `src/sectormap.js` (data), `renderer/map.js` and `renderer/map.css` 
 
 Click a deal for the right pane: buyer, size, offer price per share, sector, and every filing with a link. The data is cached in `mna-cache.json` and re-checked every 6 hours (only the last few days are re-read). The code is `src/mna.js` (EDGAR, deal grouping, fee exhibit, quotes and the gap), `src/mna-alerts.js` (alert rules and notifications, tested), `renderer/mnastats.js` (filters and statistics, tested), `renderer/mna.js` (page), `renderer/mnacharts.js` (charts) and `renderer/mnaalerts.js` with `renderer/mnaalerts.css` (alerts panel).
 
-## Fintech (FIN)
+## Sectors (SEC)
 
-**FINTECH** (⌥N) is its own tab in the top bar, next to Markets. It follows 68 US-listed financial-technology companies as a group and asks how fintech is doing against the market: tiles, a trends chart, a breakdown by sub-sector, leaders and laggards, deals and news. Periods are 1D, 1W, 1M, 3M, YTD, 1Y and 3Y (keys 1 to 7).
+**SECTORS** (⌥N, code SEC) is its own tab in the top bar. A row of sector tabs across the top of the page picks a sector (click, or ←→ / `[` `]`; the choice is remembered), and each one opens the same deep dive: how the sector trades as a group against the S&P 500, its sector ETF and one thematic ETF, its sub-sectors, where the value sits, who leads and lags, its deals and its headlines. Periods are 1D, 1W, 1M, 3M, YTD, 1Y and 3Y (keys 1 to 7). **FIN** in the ⌘K bar (and any old link or saved last page pointing at the Fintech page) opens the Fintech deep dive; ⌘K also finds each sector by name ("Sectors: Energy").
 
-**Who is on it.** A fixed, hand-picked list, not a screen. Nasdaq's industry labels are too loose for this (they would pull in banks, data processors and software firms that are not fintech), so each company is chosen and given one of eight sub-sectors: Payments & networks, Lending & BNPL, Digital banks, Brokerage & wealth, Crypto & digital assets, Market infrastructure & data, Financial software and Insurtech. Five benchmarks are drawn for comparison: SPY (S&P 500), XLF (financials), FINX, ARKF and IPAY. **To change the list, edit `src/fintech-universe.js`**: add or remove a row (symbol, sub-sector, a fallback name and a regex for the names headlines use), or change a sub-sector's name. Nothing else needs touching.
+**The sectors**, in picker order (↳ marks a carve-out: a deep dive inside a bigger sector whose companies also stay in that sector):
 
-**Sections.**
-- **Tiles:** the fintech index, how it did against the S&P 500 and against XLF, the total market value, the best and worst sub-sector, and the share of companies up.
-- **Trends:** the fintech index rebased to 100 against the S&P 500, XLF and one ETF of your choice, with a small chart for each sub-sector.
-- **Breakdown:** a treemap of the companies by market value, colored by return (click a sub-sector to open into it), and a table of every sub-sector with its return, median company and size.
+| Sector | Who | Sub-sectors | Benchmarks |
+|---|---|---|---|
+| Technology | S&P 500 IT + SNOW, NET, ZS, MDB, SHOP, TEAM | Application software · Infrastructure & security software · Semiconductors & equipment · Hardware & storage · Networking & communications · Electronic components & instruments · IT services & internet infrastructure | SPY, XLK, RSPT, IGV, SMH |
+| ↳ Semiconductors | 60 hand-picked, US-listed foreign chip makers included (TSM, ASML, ARM, STM, UMC, TSEM, NVMI, CAMT) | Chip designers (fabless) · Foundries, IDMs & packaging · Equipment & materials · Memory & storage · Analog, power & MCUs · EDA & chip IP | SPY, XLK, SMH, SOXX, XSD |
+| Communication services | S&P 500 + SPOT, RBLX, PINS, SNAP | Search & social · Streaming & entertainment · Video games · Telecom & wireless · Cable & satellite · Advertising, broadcasting & publishing | SPY, XLC, RSPC, IYZ, SOCL |
+| Financials | S&P 500 + ZION, EWBC, WAL, ALLY, OWL | Big banks · Regional banks · Investment banks & brokers · Asset managers & custody · Exchanges & data · Payments & consumer finance · P&C insurance & reinsurance · Life & health insurance · Insurance brokers | SPY, XLF, RSPF, KRE, KBE, KIE |
+| ↳ Fintech | 68 hand-picked (below) | eight, below | SPY, XLF, FINX, ARKF, IPAY |
+| Real estate | S&P 500 + SLG, VNO, REXR, CUBE, AMH, SUI, GLPI | Data centers & towers · Residential · Industrial & self-storage · Retail · Health care · Office · Hotels, casinos & timber · Real estate services | SPY, XLRE, RSPR, VNQ, REM |
+| Health care | S&P 500 + ALNY, INSM, BMRN, NTRA | Pharmaceuticals · Biotechnology · Medical devices & supplies · Life science tools & diagnostics · Managed care · Providers & services · Distributors | SPY, XLV, RSPH, XBI, IHI |
+| Energy | S&P 500 + LNG, EPD, MPLX, FTI, NOV | Integrated oil & gas · Exploration & production · Equipment & services · Refining & marketing · Midstream & LNG | SPY, XLE, RSPG, XOP, AMLP, OIH |
+| Utilities | S&P 500 + TLN, WTRG (Vistra and Constellation moved to independent power) | Electric utilities · Multi-utilities · Independent power & nuclear · Gas & water | SPY, XLU, RSPU, NLR, ICLN |
+| Materials | S&P 500 + SCCO, AA, MP, CLF | Chemicals · Industrial gases · Metals & mining · Construction materials · Packaging & paper | SPY, XLB, RSPM, XME, GDX |
+| Industrials | S&P 500 | Aerospace & defense · Electrical equipment · Machinery · Building products & construction · Conglomerates & distributors · Commercial & professional services · Freight, rail & logistics · Airlines & passenger transport | SPY, XLI, RSPN, IYT, PAVE |
+| ↳ Aerospace & defense | 34 hand-picked, mid-caps included (KTOS, AVAV, MRCY, CW, BWXT, CACI, BAH, SAIC, PSN) | Defense primes · Commercial aerospace & engines · Defense electronics & IT · Space · Shipbuilding, nuclear & vehicles · Drones & new defense | SPY, XLI, ITA, XAR, PPA |
+| Consumer discretionary | S&P 500 | Internet & broadline retail · Autos & parts · Home improvement & specialty retail · Apparel, footwear & luxury · Travel, leisure & casinos · Restaurants · Homebuilders & household durables | SPY, XLY, RSPD, XRT, ITB |
+| Consumer staples | S&P 500 + BJ, USFD | Big-box & grocery retail · Beverages · Packaged food · Household & personal care · Tobacco · Agricultural products | SPY, XLP, RSPS, PBJ |
+
+**Who is in a sector.** For the eleven GICS sectors the backbone is Wikipedia's list of S&P 500 companies with each one's GICS sector and sub-industry: the same page, parser (`src/multiples-math.js` `parseConstituents`) and cache (`multiples-universe.json`, re-read weekly) as the Valuation lows page. Sub-industries are grouped into the sub-sectors above (mostly GICS industries; the biggest ones are split, such as software vs semiconductors vs hardware in Technology). A sub-industry nobody listed lands in the sector's fallback sub-sector and is named in the data health row. Two share classes of one company count once (GOOGL, not GOOG). A few important non-S&P 500 names are added by hand. Palantir is left out of Aerospace & defense on purpose (it is a software company and, at about four times Lockheed's value, would swamp the index); Energy Transfer is left out of Energy because Nasdaq's screener gives it no market value. **To change a sector, edit `src/sectors-universe.js`**: its sub-sectors (each lists the GICS sub-industries it takes), `symSub` (move one company), `addons` (extra names), `rows` (the hand-picked lists), benchmarks, deal rule and news themes. Sub-sector colors come from a fixed palette by position, so each sub-sector keeps its color.
+
+**Fintech** keeps its own hand-picked list in `src/fintech-universe.js`, unchanged: Nasdaq's industry labels are too loose (they would pull in banks, data processors and software firms that are not fintech), so each company is chosen and given one of eight sub-sectors: Payments & networks, Lending & BNPL, Digital banks, Brokerage & wealth, Crypto & digital assets, Market infrastructure & data, Financial software and Insurtech. To change it, add or remove a row there (symbol, sub-sector, a fallback name and a regex for the names headlines use). The Fintech deep dive looks and behaves as the old Fintech page did.
+
+**Sections** (the same for every sector).
+- **Tiles:** the sector index, how it did against the S&P 500 and against its sector ETF, the total market value, the best and worst sub-sector, and the share of companies up.
+- **Trends:** the sector index rebased to 100 against the S&P 500, the sector ETF and one other ETF of your choice, with a small chart for each sub-sector.
+- **Breakdown:** a treemap of the companies by market value, colored by return (click a sub-sector to open into it), and a table of every sub-sector with its return, best and worst company and size.
 - **Leaders and laggards:** the best and worst companies over the period.
-- **M&A:** deals per quarter by sub-sector, totals, and the latest 25 fintech deals.
-- **News and themes:** headlines that name a fintech company or topic, for the last 24 hours or 7 days, with the recurring themes (stablecoins, BNPL, and so on).
+- **M&A:** deals per quarter by sub-sector, totals, and the latest 25 of the sector's deals.
+- **News and themes:** headlines that name one of the sector's companies or touch one of its themes, for the last 24 hours or 7 days.
 - **Right pane:** click a company, sub-sector, deal or story for detail.
 
-**How the index is built.** Two indexes, both started at 100: **value-weighted** (bigger companies count more, by market value; the headline one) and **equal-weighted** (every company counts the same). Each day's index move is the weighted average of that day's company moves, chained from day to day, so a company that lists later joins on its second trading day and never changes the past. A missing close is carried forward for up to 5 trading days. 
+**How the index is built.** Two indexes, both started at 100: **value-weighted** (bigger companies count more, by market value; the headline one) and **equal-weighted** (every company counts the same). Each day's index move is the weighted average of that day's company moves, chained from day to day, so a company that lists later joins on its second trading day and never changes the past. A missing close is carried forward for up to 5 trading days. A company with no market value on Nasdaq (Brown-Forman, for one) counts only in the equal-weighted index.
 
-**Where the data comes from.** Names and market values from Nasdaq's stock screener (re-read every 12 hours); about three years of daily closes from Yahoo, downloaded once a day after the US close, plus the last 5 days at most every 10 minutes while the page is open. Nothing is downloaded until you first open the page. The last result is kept in `fintech-cache.json`, and the page has a row in the data health light. Deals come from the M&A page's SEC data (no extra downloads).
+**Where the data comes from.** Names and market values from Nasdaq's stock screener (one download serves every sector for 12 hours); about three years of daily closes from Yahoo (20 symbols a request, two requests at a time, one sector at a time), downloaded once a day after the US close (or when a sector's list gains a name), plus the last 5 days at most every 10 minutes while the page is open. **Nothing is downloaded until a sector is opened**, and each sector has its own cache: `sector-<id>-cache.json` (Fintech keeps `fintech-cache.json`), about 150–460 KB each. Each opened sector has a row in the data health light. Deals come from the M&A page's SEC data (no extra downloads).
 
-**How deals are picked.** A deal counts as fintech when the target or the buyer is on the list, or when the target's SEC industry code (SIC) is a clearly financial one: 6099, 6141, 6153, 6159, 6162, 6163, 6211, 6282, 6200 or 6231. Some codes (7371 to 7374 software and data processing, 6331 and 6411 insurance, 6021 6022 6035 6036 banks) are too broad, because data-processing, gaming and outsourcing firms file under them, so they count only when the company's name has a fintech word in it. Crypto names count under any code. SPAC mergers are left out unless the SPAC is fintech-named. **The limit:** only deals where the target files with the SEC are here (the same limit as the M&A page), and the classification is a rule on codes and names, so a few deals are missed or wrongly included.
+**How deals are picked.** A deal belongs to a sector when the target or a buyer is on its list, or when the target's SEC industry code (SIC) says so: each sector maps codes or code ranges to sub-sectors (Energy: 1311 to exploration, 1381–1389 to services, 2911 to refining, 4612/4613 and 4922/4923 to midstream; Real estate: 6798 REITs, sorted into a property type by the name; and so on). Broad codes count only with a sector word in the name (Aerospace & defense takes software, engineering and satellite-communications codes only from defense-, space- or drone-named firms; Semiconductors takes machinery and storage codes only from chip-named ones). SPAC mergers are left out unless the SPAC's name fits the sector. Fintech keeps its rule: the codes 6099, 6141, 6153, 6159, 6162, 6163, 6211, 6282, 6200 and 6231 count on their own; 7371–7374, 6331, 6411 and 6021/6022/6035/6036 only with a fintech word in the name; crypto names count under any code. **The limit:** only deals where the target files with the SEC are here (the same limit as the M&A page), and the classification is a rule on codes and names, so a few deals are missed or wrongly included.
 
-The code is `src/fintech-universe.js` (the list), `src/fintech.js` (downloads, cache, IPC), `renderer/fintechstats.js` (returns, indexes, sub-sector statistics, deal classification, news filter; tested), `renderer/fintech.js` with `renderer/fintech.css` (page), and `test/fintech.test.js` with `test/fintechstats.test.js`.
+**How headlines are picked.** A story is a sector's when it names one of its companies ($TICKER, "(NYSE: TICKER)" or the company's name) or touches one of its core themes (AI and data centers, export controls, OPEC, LNG, GLP-1, drug pricing, the defense budget, space, power demand, food prices…). Company names come from a hand-written alias for the big and awkward ones (Alphabet → Google, Meta → Facebook, Instagram) and otherwise from the company's name without its legal suffix; a name that is also an ordinary word or place ("Target", "Southern", "Boston", "Federal") only matches in full or with a company-like word after it ("Target shares"). Other themes (rates, tariffs, deals) only tag stories that already count.
+
+The code is `src/sectors-universe.js` (sectors, sub-sectors, add-ons, benchmarks, deal and news rules), `src/sectors.js` (S&P 500 list, universes, Nasdaq caps, Yahoo closes, caches, IPC), `renderer/sectorstats.js` (returns, indexes, sub-sector statistics, deal rule, headline filter, name aliases; tested), `renderer/sectors.js` with `renderer/sectors.css` (page), `src/fintech-universe.js` and `renderer/fintechstats.js` (Fintech's list and rules), `src/fintech.js` (old exports, kept for compatibility), and `test/sectors.test.js`, `test/fintech.test.js` and `test/fintechstats.test.js`.
 
 ## Valuation lows (VAL)
 
@@ -464,11 +493,14 @@ src/instruments.js   which headlines matter for each market; news-to-move matchi
 src/watchlist.js     your tickers: symbol cleanup and which stories mention them
 src/markets.js       market heatmap: sectors, global indexes, style pairs
 src/company.js       company panel: SEC EDGAR fundamentals, valuation, next earnings date
+src/companyextra.js  Company page extras: key financials, last earnings, merged headlines, peer comps
 src/graphs.js        graph workspace: FRED/Yahoo downloads, cache, saved charts, exports
 src/mna.js           mergers and acquisitions: SEC deal filings folded into deals, deal size from fee exhibits, closings and acquisition spending, quotes for the gap to the offer
 src/mna-alerts.js    M&A deal alerts: matching rules, seen deals, notifications
-src/fintech-universe.js  the fintech list: companies, sub-sectors, benchmarks (edit this to change the page)
-src/fintech.js       fintech page: Nasdaq market values, Yahoo closes, cache, data-health row
+src/sectors-universe.js  the sectors: sub-sectors, GICS mapping, add-ons, hand-picked lists, benchmarks, deal and news rules (edit this to change a sector)
+src/sectors.js       sectors page: S&P 500 list, per-sector universes, Nasdaq market values, Yahoo closes, caches, data-health rows
+src/fintech-universe.js  the fintech list: companies, sub-sectors, benchmarks (edit this to change Fintech)
+src/fintech.js       old fintech exports, now backed by src/sectors.js
 src/multiples.js     valuation lows page: S&P 500 list, SEC and Yahoo history, Nasdaq analyst data, cache, IPC
 src/multiples-math.js  multiples, window lows, price-vs-fundamentals split, backtest and t-stats
 src/breadth.js       market breadth: share rising, above 50-day average, new highs and lows, equal-weight vs cap-weight
@@ -481,8 +513,9 @@ src/news/feeds.js    default sources
 src/news/fetcher.js  parallel feed download with timeouts
 src/news/parse.js    RSS/Atom parser (no dependencies)
 src/news/rank.js     clustering, tagging and impact scoring
-renderer/fintechstats.js  fintech math: returns, indexes, sub-sector stats, deal classifier, news filter
-renderer/fintech.js + fintech.css  the Fintech page
+renderer/sectorstats.js  sector math: returns, indexes, sub-sector stats, deal rule, news filter, name aliases
+renderer/fintechstats.js  Fintech's deal and news rules on top of sectorstats.js
+renderer/sectors.js + sectors.css  the Sectors page (sector picker and deep dive)
 renderer/multiples.js + multiplescharts.js + multiples.css  the Valuation lows page
 renderer/            the terminal UI (HTML/CSS/JS); theme.js + terminal.css + chrome.js are the Terminal theme
 test/                parser and ranking tests (npm test)

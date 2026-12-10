@@ -381,4 +381,4 @@ async function fetchCompany(sym, { store, contact, force = false } = {}) {
   return { sec: true, ...hit.data, earnings, fetchedAt: hit.at, valuation: valuation(hit.data, y.price, y.closes.slice(-66)), currency: y.currency };
 }
 
-module.exports = { fetchCompany, nasdaqEarnings, yahoo, getJSON, UA_BASE, statements, annual, summarize, valuation, quarterly, mergedQuarterly, ttmAt, estimateNextReport, parseNasdaqEarnings, splitFactor, TAGS };
+module.exports = { instantNear, totalDebt, fetchCompany, nasdaqEarnings, yahoo, getJSON, UA_BASE, statements, annual, summarize, valuation, quarterly, mergedQuarterly, ttmAt, estimateNextReport, parseNasdaqEarnings, splitFactor, TAGS };

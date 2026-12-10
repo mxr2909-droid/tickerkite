@@ -555,4 +555,4 @@ function register(ctx) {
   ctx.reportHealth?.("multiples", { label: "Valuation lows (Wikipedia + Yahoo + SEC)", at: st.builtAt, level: st.builtAt ? "ok" : "warn", detail: st.builtAt ? `${st.coverage.prices} with prices · ${st.coverage.fundamentals} with SEC fundamentals` : "not built yet (opens on first visit)" });
 }
 
-module.exports = { register, create };
+module.exports = { register, create, WIKI_URL };

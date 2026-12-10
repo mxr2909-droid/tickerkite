@@ -1,6 +1,6 @@
-.app:not([data-page="fintech"]) .fintech-only{display:none!important}
-/* Tickerkite FINTECH page (renderer/fintech.js). Classic look first, then the Terminal theme overrides at the end. */
-#fintech{container-type:inline-size}
+.app:not([data-page="sectors"]) .sectors-only{display:none!important}
+/* Tickerkite SECTORS page (renderer/sectors.js), one deep dive per sector (Fintech's look, kept). Classic look first, then the Terminal theme overrides at the end. */
+#sectors{container-type:inline-size}
 .ft{position:relative;padding:0 20px 32px 24px;display:flex;flex-direction:column;gap:14px}
 .ft .dimmer{color:var(--dimmer)}
 .ft-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;flex:none;vertical-align:0}
@@ -213,15 +213,15 @@ button.ft-tile:hover{background:var(--surface-2)}
 .ft-tl .ft-dot{margin-right:0}
 
 /* right pane */
-#fintechdetail .dhead .code{display:inline-flex;align-items:center}
-#fintechdetail .dhead .nm{display:inline-flex;align-items:center}
-#fintechdetail .ft-big{font-size:26px;font-weight:700;color:var(--fg-strong);margin:-6px 0 14px;font-variant-numeric:tabular-nums;line-height:1.2}
-#fintechdetail .ft-big span{font-size:inherit}
-#fintechdetail .ft-big .dim{font-size:13px;font-weight:400;color:var(--dim)}
-#fintechdetail .ft-big .up{color:var(--up)} #fintechdetail .ft-big .dn{color:var(--down)}
-#fintechdetail .ft-pnote{font-size:12.5px;color:var(--dim);margin:14px 0 0}
-#fintechdetail .ft-pnote.ft-mb{margin:0 0 16px}
-#fintechdetail .ft-blurb{font-size:13px;margin:-8px 0 12px;color:var(--fg)}
+#sectorsdetail .dhead .code{display:inline-flex;align-items:center}
+#sectorsdetail .dhead .nm{display:inline-flex;align-items:center}
+#sectorsdetail .ft-big{font-size:26px;font-weight:700;color:var(--fg-strong);margin:-6px 0 14px;font-variant-numeric:tabular-nums;line-height:1.2}
+#sectorsdetail .ft-big span{font-size:inherit}
+#sectorsdetail .ft-big .dim{font-size:13px;font-weight:400;color:var(--dim)}
+#sectorsdetail .ft-big .up{color:var(--up)} #sectorsdetail .ft-big .dn{color:var(--down)}
+#sectorsdetail .ft-pnote{font-size:12.5px;color:var(--dim);margin:14px 0 0}
+#sectorsdetail .ft-pnote.ft-mb{margin:0 0 16px}
+#sectorsdetail .ft-blurb{font-size:13px;margin:-8px 0 12px;color:var(--fg)}
 .ft-kv{margin-bottom:12px!important}
 .ft-kv dd .dim{font-size:11.5px;margin-top:2px}
 .ft-ret{border-collapse:collapse;width:100%;margin:6px 0 4px;font-size:12.5px}
@@ -281,10 +281,22 @@ button.ft-tile:hover{background:var(--surface-2)}
 [data-theme="terminal"] .ft-cell rect{stroke:var(--bg)}
 [data-theme="terminal"] .ft-cell:hover rect,[data-theme="terminal"] .ft-cell.sel rect{stroke:var(--accent)}
 [data-theme="terminal"] .ft-tip{border-color:var(--line-2);font-family:var(--mono);font-size:11.5px}
-[data-theme="terminal"] #fintechdetail .ft-big{font-family:var(--mono);font-size:24px}
+[data-theme="terminal"] #sectorsdetail .ft-big{font-family:var(--mono);font-size:24px}
 [data-theme="terminal"] .ft-pl{font-size:11.5px}
 [data-theme="terminal"] .ft-pl b{font-family:var(--prose);font-size:12.5px}
 [data-theme="terminal"] .ft-ret th{font:600 10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase}
 [data-theme="terminal"] .ft-note{font-family:var(--prose)}
 
 @media (prefers-reduced-motion:reduce){.ft-spin{animation:none}}
+
+/* sector picker (renderer/sectors.js): one tab per sector across the top; carve-outs marked with ↳ */
+.sx-pick{display:flex;flex-wrap:wrap;gap:4px;padding:12px 20px 0 24px}
+.sx-pick button{font:inherit;font-size:12px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:var(--r);padding:4px 10px;cursor:pointer;white-space:nowrap}
+.sx-pick button:hover{border-color:var(--accent);color:var(--fg-strong)}
+.sx-pick button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sx-pick button[aria-selected="true"]{background:var(--sel);color:var(--sel-ink);border-color:var(--orange,var(--accent))}
+.sx-pick button.carve::before{content:"↳";opacity:.55;margin-right:3px}
+@container (max-width:640px){.sx-pick{padding:10px 12px 0}}
+[data-theme="terminal"] .sx-pick button{font:600 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;background:var(--surface);border:1px solid var(--line-2);color:var(--fg);padding:3px 8px}
+[data-theme="terminal"] .sx-pick button:hover{border-color:var(--accent);background:var(--surface-2);color:var(--fg-strong)}
+[data-theme="terminal"] .sx-pick button[aria-selected="true"]{background:var(--sel);border-color:var(--sel);color:var(--sel-ink)}

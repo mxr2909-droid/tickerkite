@@ -2,12 +2,13 @@
 // ctx: { ipcMain, send, readJSON, writeJSON, get, prefs }
 //  - IPC channels start with "company:" (company:get / company:contact belong to the watchlist panel in main.js)
 // For any US-listed stock: profile and filing list (SEC submissions), full statements and valuation (SEC company
-// facts + Yahoo price), insider trades (Form 4 XML), institutional holders (Nasdaq, built from 13F filings) and
-// Tickerkite's own headlines about it. www.sec.gov wants a contact email in the User-Agent; without one the page asks.
+// facts + Yahoo price), insider trades (Form 4 XML) and institutional holders (Nasdaq, built from 13F filings).
+// Key financials, last earnings, headlines and comps are in companyextra.js. www.sec.gov wants a contact email in the User-Agent; without one the page asks.
 const company = require("./company");
 const SEC = require("./sec");
 const WL = require("./watchlist");
 const NOTES = require("./notes");
+const EXTRA = require("./companyextra");
 
 const DAY = 864e5;
 const TTL = 24 * 3600e3;
@@ -43,6 +44,8 @@ function register(ctx) {
     return tick.map[sym] ?? tick.map[sym.replace(/-/g, ".")] ?? null;
   }
 
+  const extra = EXTRA.create(ctx, { secHeaders, cikOf });
+
   async function page(sym, force) {
     sym = WL.normalizeSymbol(sym);
     if (!sym) return { ok: false, error: "No symbol." };
@@ -53,7 +56,8 @@ function register(ctx) {
     if (y.type !== "EQUITY") return { ...base, sec: false, reason: `${sym} is ${({ ETF: "an ETF", MUTUALFUND: "a mutual fund", CRYPTOCURRENCY: "a cryptocurrency", FUTURE: "a futures contract", INDEX: "an index", CURRENCY: "a currency" })[y.type] || "not a company stock"}, so it has no company filings.` };
 
     let hit = pages[sym];
-    if (force || !hit || Date.now() - hit.at > TTL) {
+    // (entries cached by an older version have no key financials, so they're read again)
+    if (force || !hit || Date.now() - hit.at > TTL || hit.key === undefined) {
       try {
         const cik = await cikOf(sym);
         if (cik == null) return { ...base, sec: false, reason: `${sym} isn't in the SEC's list of filers. Foreign companies listed abroad don't file with the SEC.` };
@@ -65,8 +69,11 @@ function register(ctx) {
         const s = SEC.parseSubmissions(sub);
         const summary = cf ? company.summarize(cf, { splits: y.splits }) : null;
         const statements = cf ? company.statements(cf, { splits: y.splits }) : { annual: [], quarterly: [] };
+        const reports = EXTRA.reportFilings(sub);
+        const key = cf ? EXTRA.keyFinancials(cf, { splits: y.splits, reports }) : null;
+        extra.remember(sym, cf, y.splits);
         const earnings = summary ? ((await company.nasdaqEarnings(sym)) || company.estimateNextReport(summary.filings)) : null;
-        hit = { at: Date.now(), cik: String(cik), profile: s.profile, filings: s.filings, form4: s.form4, summary, statements, earnings };
+        hit = { at: Date.now(), cik: String(cik), profile: s.profile, filings: s.filings, form4: s.form4, summary, statements, earnings, key, reports };
         pages[sym] = hit; saveSoon();
       } catch (e) {
         if (e.status === 403) return { ...base, sec: true, needContact: true };
@@ -77,7 +84,7 @@ function register(ctx) {
     if (earnings && Date.parse(earnings.date) < Date.now() - DAY && hit.summary) earnings = company.estimateNextReport(hit.summary.filings);
     return {
       ...base, sec: true, fetchedAt: hit.at, cik: hit.cik, profile: hit.profile, filings: hit.filings,
-      summary: hit.summary, statements: hit.statements, earnings,
+      summary: hit.summary, statements: hit.statements, earnings, key: hit.key || null,
       valuation: hit.summary ? company.valuation(hit.summary, y.price, y.closes.slice(-66)) : null,
       insiderCount: hit.form4.length
     };
@@ -114,19 +121,21 @@ function register(ctx) {
     } catch (e) { return { ok: false, error: `Couldn't load holders (${e.message}).` }; }
   }
 
-  function news(sym, name) {
-    const entry = { sym, name, terms: WL.defaultTerms(sym, name || sym) };
-    return WL.tagStories(ctx.get().stories, [entry]).filter((s) => s.watch?.length).sort((a, b) => b.updated - a.updated).slice(0, 25)
-      .map((s) => ({ id: s.id, title: s.title, code: s.code, sev: s.sev, updated: s.updated, link: s.link }));
-  }
-
   const notes = ctx.readJSON("company-notes.json", {});
   ctx.ipcMain.handle("company:note", (_e, sym) => NOTES.get(notes, sym));
   ctx.ipcMain.handle("company:note-save", (_e, sym, text) => { const n = NOTES.set(notes, sym, text); ctx.writeJSON("company-notes.json", notes); return n; });
   ctx.ipcMain.handle("company:page", (_e, sym, force) => page(String(sym || ""), !!force));
   ctx.ipcMain.handle("company:insiders", (_e, sym) => insiderTrades(String(sym || "")));
   ctx.ipcMain.handle("company:holders", (_e, sym) => holdersOf(String(sym || "")));
-  ctx.ipcMain.handle("company:news", (_e, sym, name) => news(WL.normalizeSymbol(sym), String(name || "")));
+  // each of these fills one section of the page; a failure stays inside that section
+  const part = (fn) => async (...a) => { try { return await fn(...a); } catch (e) { return e.status === 403 ? { ok: false, needContact: true } : { ok: false, error: String(e.message || e) }; } };
+  ctx.ipcMain.handle("company:news", part((_e, sym, name, force) => extra.headlines(WL.normalizeSymbol(sym), String(name || ""), !!force)));
+  ctx.ipcMain.handle("company:earnings", part((_e, sym, force) => {
+    sym = WL.normalizeSymbol(sym);
+    return pages[sym] ? extra.earnings(sym, pages[sym], !!force) : { ok: false, error: "Open the company first." };
+  }));
+  ctx.ipcMain.handle("company:comps", part((_e, sym) => extra.comps(WL.normalizeSymbol(sym))));
+  ctx.ipcMain.handle("company:peers", part((_e, sym, list) => extra.setPeers(WL.normalizeSymbol(sym), list)));
 }
 
 module.exports = { register };

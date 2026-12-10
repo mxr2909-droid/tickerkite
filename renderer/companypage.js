@@ -1,13 +1,13 @@
 /* Tickerkite Company page. Registers with app.js through window.WirePages (see the "pages" section there).
-   Any US-listed stock: overview, financial statements, institutional holders, insider trades, SEC filings and
-   Tickerkite's headlines about it. Open it from the command bar (⌘K, "AAPL FA") or WireCompanyPage.open(sym, tab).
-   src/companypage.js does the fetching (SEC EDGAR, Nasdaq for holders, Yahoo for the price). */
+   Any US-listed stock: overview (key financials, last earnings), financial statements, comps, institutional holders,
+   insider trades, SEC filings and headlines. Open it from the command bar (⌘K, "AAPL FA") or WireCompanyPage.open(sym, tab).
+   src/companypage.js and src/companyextra.js do the fetching (SEC EDGAR, Nasdaq, Yahoo, Google News). */
 (() => {
   const api = window.wire;
   const $ = (s) => document.querySelector(s);
   const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const TABS = [["overview", "Overview"], ["financials", "Financials"], ["holders", "Holders"], ["insiders", "Insiders"], ["filings", "Filings"], ["news", "News"], ["notes", "Notes"]];
-  const C = { active: false, sym: null, tab: "overview", data: null, loading: false, err: null, chart: null, holders: null, insiders: null, news: null, period: "annual", onlyTrades: true, seq: 0 };
+  const TABS = [["overview", "Overview"], ["financials", "Financials"], ["comps", "Comps"], ["holders", "Holders"], ["insiders", "Insiders"], ["filings", "Filings"], ["news", "News"], ["notes", "Notes"]];
+  const C = { active: false, sym: null, tab: "overview", data: null, loading: false, err: null, chart: null, holders: null, insiders: null, news: null, earnings: null, comps: null, peerMsg: "", period: "annual", onlyTrades: true, seq: 0 };
   try { C.sym = localStorage.getItem("wire.company.sym") || null; C.period = localStorage.getItem("wire.company.period") || "annual"; } catch {}
   const recent = () => { try { return JSON.parse(localStorage.getItem("wire.company.recent") || "[]"); } catch { return []; } };
   const remember = (sym, name) => { try { localStorage.setItem("wire.company.recent", JSON.stringify([{ sym, name }, ...recent().filter((r) => r.sym !== sym)].slice(0, 8))); localStorage.setItem("wire.company.sym", sym); } catch {} };
@@ -38,7 +38,7 @@
     if (!sym) return;
     saveNote();
     if (tab && TABS.some(([k]) => k === tab)) C.tab = tab;
-    if (sym !== C.sym || !C.data) { Object.assign(C, { sym, data: null, chart: null, holders: null, insiders: null, news: null, note: null, err: null }); }
+    if (sym !== C.sym || !C.data) { Object.assign(C, { sym, data: null, chart: null, holders: null, insiders: null, news: null, earnings: null, comps: null, peerMsg: "", note: null, err: null }); }
     if (window.WireApp?.page() !== "company") window.WireApp.setPage("company");
     else if (C.data) { if (window.WireInstrument?.isOpen()) window.WireInstrument.close(); render(); renderDetail(); loadTab(); }
     else load();
@@ -51,15 +51,26 @@
       if (seq !== C.seq) return;
       C.loading = false; C.data = d; C.err = d.ok ? null : d.error;
       if (d.ok) remember(sym, d.profile?.name || "");
-      render(); renderDetail(); loadTab();
+      render(); renderDetail(); loadTab(force);
     });
     api.page.invoke("company:note", sym).then((n) => { if (seq === C.seq) { C.note = { ...n, sym }; if (C.tab === "overview" || C.tab === "notes") render(); } });
     api.getInstrument(sym, "1Y").then((r) => { if (seq === C.seq && r?.ok) { C.chart = r.data; if (C.tab === "overview") render(); renderDetail(); } });
   }
-  function loadTab() {
+  // one section's data: loads once, and its failure is shown only in that section
+  function section(key, ...args) {
+    const sym = C.sym, mine = { loading: true };
+    C[key] = mine;
+    api.page.invoke(`company:${key}`, sym, ...args).catch((e) => ({ ok: false, error: String(e.message || e) }))
+      .then((r) => { if (sym === C.sym && C[key] === mine) { C[key] = r; render(); } });
+  }
+  function loadTab(force) {
     const sym = C.sym, d = C.data;
     if (!d?.ok) return;
-    if ((C.tab === "news" || C.tab === "overview") && !C.news) api.page.invoke("company:news", sym, d.profile?.name || "").then((n) => { if (sym === C.sym) { C.news = n; render(); } });
+    const over = C.tab === "overview";
+    if ((C.tab === "news" || over) && !C.news) section("news", d.profile?.name || recent().find((r) => r.sym === sym)?.name || "", !!force);
+    const hasSec = d.sec && !d.needContact && !d.error && d.summary;
+    if (over && !C.earnings && hasSec) section("earnings", !!force);
+    if ((C.tab === "comps" || over) && !C.comps && hasSec) section("comps");
     if (C.tab === "holders" && !C.holders && d.sec) api.page.invoke("company:holders", sym).then((h) => { if (sym === C.sym) { C.holders = h; render(); } });
     if (C.tab === "insiders" && !C.insiders && d.sec && !d.needContact) { C.insiders = { loading: true }; render(); api.page.invoke("company:insiders", sym).then((r) => { if (sym === C.sym) { C.insiders = r; render(); } }); }
   }
@@ -84,29 +95,133 @@
       <div class="co-bw"><i class="rev" style="height:${(r.revenue / max) * 100}%"></i><i class="ni ${r.netIncome < 0 ? "neg" : ""}" style="height:${(Math.abs(r.netIncome || 0) / max) * 100}%"></i></div><span>${pLabel(r.end)}</span></div>`).join("")}</div>
       <div class="co-legend"><span><i class="rev"></i>Revenue</span><span><i class="ni"></i>Net income</span></div>`;
   }
-  function newsList(items, max = 25) {
-    if (!items) return `<p class="none">Loading headlines…</p>`;
-    if (!items.length) return `<p class="none">No headlines about ${esc(C.sym)} in Tickerkite's current news (the last 3 days).</p>`;
-    return items.slice(0, max).map((s) => `<button type="button" class="co-story" data-sid="${esc(s.id)}" data-url="${esc(s.link || "")}"><span class="h">${s.sev === "h" ? '<span class="badge hi">HI</span>' : ""}${esc(s.title)}</span><span class="dim">${esc(s.code)} · ${new Date(s.updated).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span></button>`).join("");
+  const when = (ts) => new Date(ts).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  function newsList(max = 40) {
+    const n = C.news;
+    if (!n || n.loading) return `<p class="none">Loading headlines…</p>`;
+    if (!n.ok) return `<p class="co-note">Couldn't load headlines (${esc(n.error)}).</p>`;
+    const failed = n.error ? `<p class="co-note">Google News didn't answer (${esc(n.error)}), so only Tickerkite's own feed is shown.</p>` : "";
+    if (!n.items.length) return failed || `<p class="none">No headlines about ${esc(C.sym)} in the last 30 days.</p>`;
+    return failed + n.items.slice(0, max).map((s) => `<button type="button" class="co-story" ${s.id ? `data-sid="${esc(s.id)}"` : ""} data-url="${esc(s.link || "")}"><span class="h">${s.sev === "h" ? '<span class="badge hi">HI</span>' : ""}${esc(s.title)}</span><span class="dim">${esc(s.source)} · ${when(s.ts)}</span></button>`).join("");
+  }
+
+  // ---------- key financials ----------
+  const ext = (url, label) => `<button type="button" class="co-linkb" data-url="${esc(url)}">${esc(label)} ↗</button>`;
+  const signed = (v, dp = 1) => (v == null || !isFinite(v) ? "—" : `${v > 0 ? "+" : ""}${pct(v, dp)}`);
+  const chg = (v, tail = "y/y") => (v == null ? "" : `<span class="${cls(v)}">${signed(v)}</span> ${tail}`);
+  const pts = (v) => (v == null ? "" : `<span class="${cls(v)}">${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v * 100).toFixed(1)} pts</span> y/y`);
+  const eps$ = (v) => (v == null ? "—" : `${v < 0 ? "−" : ""}$${Math.abs(v).toFixed(2)}`);
+  function keyBlock(d) {
+    const k = d.key, v = { ...(d.valuation || {}) }, s = d.summary;
+    // a line the company stopped reporting is blank, so the ratios built on it are too
+    if (k && !(k.revenue.value > 0)) v.ps = null;
+    if (k && k.eps.value == null) v.pe = null;
+    const tile = (label, value, sub = "") => `<div><span>${label}</span><b>${value}</b><em>${sub}</em></div>`;
+    const val = [
+      tile("Market cap", money(v.mcap)), tile("P/E (TTM)", v.pe != null ? num(v.pe, 1) : s.ttm.eps != null && s.ttm.eps <= 0 ? "loss" : "—"), tile("Price / sales", v.ps != null ? num(v.ps, 1) : "—")
+    ];
+    if (!k) return `<div class="co-sec">Key financials</div><div class="co-stats">${val.join("")}</div>`;
+    const f = k.filing, form = f?.form || k.form || "filing";
+    const fy = k.fcf ? `fiscal year to ${dLabel(k.fcf.end)}` : "";
+    const nd = k.netDebt;
+    return `<div class="co-sec">Key financials</div>
+      <p class="co-note">Twelve months to <b>${dLabel(k.end)}</b>; balance sheet on that date. From the ${f ? `${ext(f.url, `${form} filed ${dLabel(f.date)}`)}` : esc(form)}.</p>
+      <div class="co-stats co-key">${[
+        ...val,
+        tile("Revenue (TTM)", money(k.revenue.value), chg(k.revenue.yoy)),
+        tile("Gross margin (TTM)", pct(k.grossMargin.value), pts(k.grossMargin.change)),
+        tile("Operating margin (TTM)", pct(k.opMargin.value), pts(k.opMargin.change)),
+        tile("Net income (TTM)", money(k.netIncome.value), chg(k.netIncome.yoy)),
+        tile("EPS, diluted (TTM)", eps$(k.eps.value), chg(k.eps.yoy)),
+        tile("Free cash flow (fiscal year)", money(k.fcf?.value), k.fcf ? `${chg(k.fcf.yoy)}${k.fcf.yoy != null ? " · " : ""}FY to ${dLabel(k.fcf.end)}` : ""),
+        tile("Cash", money(k.cash.value), chg(k.cash.yoy)),
+        tile("Debt", money(k.debt.value), chg(k.debt.yoy)),
+        tile(nd && nd.value < 0 ? "Net cash" : "Net debt", nd ? money(Math.abs(nd.value)) : "—", nd ? "debt minus cash" : "")
+      ].join("")}</div>
+      ${k.fcf ? `<p class="co-note">Free cash flow is operating cash flow minus capital spending for the ${fy}${k.fcf.filing ? ` (${ext(k.fcf.filing.url, k.fcf.filing.form)})` : " (10-K)"}.</p>` : ""}`;
+  }
+
+  // ---------- last earnings ----------
+  function earningsBlock(d) {
+    const e = C.earnings, head = `<div class="co-sec">Last earnings</div>`;
+    if (!e || e.loading) return `${head}<p class="none">Loading the last report…</p>`;
+    if (!e.ok) return `${head}<p class="co-note">Couldn't load the last report (${esc(e.error || "the SEC asks for a contact email")}).</p>`;
+    const n = e.nasdaq, q = e.quarter, r = e.reaction, next = d.earnings;
+    const tile = (label, value, sub = "", c = "") => `<div><span>${label}</span><b class="${c}">${value}</b><em>${sub}</em></div>`;
+    const vc = n?.verdict === "beat" ? "up" : n?.verdict === "miss" ? "dn" : "";
+    const tiles = [];
+    if (e.reportDate) tiles.push(tile("Reported", dLabel(e.reportDate), n?.quarter ? `quarter: ${esc(n.quarter)}` : e.periodEnd ? `quarter to ${md(e.periodEnd)}` : ""));
+    if (n) tiles.push(tile("EPS vs consensus", `${eps$(n.eps)} vs ${eps$(n.consensus)}`, n.verdict ? `<span class="${vc}">${n.verdict}${n.surprisePct != null ? ` ${n.surprisePct > 0 ? "+" : n.surprisePct < 0 ? "−" : ""}${Math.abs(n.surprisePct).toFixed(1)}%` : ""}</span>` : "no consensus"));
+    if (q) {
+      if (q.revenue != null) tiles.push(tile(`Revenue, quarter to ${md(q.end)}`, money(q.revenue), chg(q.revenueYoY)));
+      tiles.push(tile("EPS in the filing (GAAP)", eps$(q.eps), q.epsYoY != null && q.eps > 0 ? chg(q.epsYoY) : q.epsPrior != null ? `${eps$(q.epsPrior)} a year earlier` : ""));
+    }
+    if (r) tiles.push(tile("Stock move", signed(r.pct), `close ${md(r.from)} → ${r.live ? "latest" : "close"} ${md(r.to)}`, cls(r.pct)));
+    if (next) tiles.push(tile("Next report", dLabel(next.date), next.estimated ? "estimated" : "confirmed"));
+    const notes = [];
+    if (e.pending) notes.push(`<b>The 10-Q/10-K for ${n?.quarter ? `the ${esc(n.quarter)} quarter` : "this report"} isn't in the SEC data yet</b>, so there are no filed revenue or EPS figures for it.`);
+    if (e.unread) notes.push("The 10-Q/10-K for this quarter is filed, but its figures aren't in a line item Tickerkite reads (common for banks), so only the consensus comparison is shown.");
+    if (e.nasdaqBehind) notes.push("The SEC filings already have a newer quarter than Nasdaq's surprise table, so there's no consensus comparison for it yet.");
+    if (!n && !e.nasdaqBehind) notes.push(e.error ? `Couldn't load the consensus comparison from Nasdaq (${esc(e.error)}).` : "Nasdaq has no consensus comparison for this company.");
+    if (n) notes.push("The consensus comparison is Nasdaq's, usually on adjusted EPS, so it can differ from the GAAP figure in the filing. No revenue consensus is available.");
+    if (q?.q4) notes.push("Fourth-quarter figures are the full year minus the first nine months.");
+    if (r) notes.push("Stock move: last close before the report date to the first close after it, so it includes a day or so of ordinary market movement.");
+    else if (e.reportDate) notes.push(e.priceError ? `Couldn't load prices around the report (${esc(e.priceError)}).` : "No stock move yet: there's no close after the report date.");
+    const links = [
+      e.release ? ext(e.release.url, `Earnings release 8-K, ${md(e.release.date)}`) : "",
+      e.newerRelease ? ext(e.newerRelease.url, `Newer results 8-K, ${md(e.newerRelease.date)}`) : ""
+    ].filter(Boolean).join(" · ");
+    const hist = e.history.length ? `<div class="co-tw"><table class="co-tab co-sur num"><thead><tr><th>Quarter</th><th>Reported</th><th>EPS</th><th>Consensus</th><th>Surprise</th></tr></thead><tbody>${e.history.map((h) => `<tr><td>${esc(h.quarter)}</td><td class="dim">${esc(md(h.date))}</td><td>${eps$(h.eps)}</td><td>${eps$(h.consensus)}</td><td class="${h.verdict === "beat" ? "up" : h.verdict === "miss" ? "dn" : ""}">${h.surprisePct != null ? `${h.surprisePct > 0 ? "+" : h.surprisePct < 0 ? "−" : ""}${Math.abs(h.surprisePct).toFixed(1)}%` : "—"}</td></tr>`).join("")}</tbody></table></div>` : "";
+    return `${head}${tiles.length ? `<div class="co-stats co-earn">${tiles.join("")}</div>` : ""}${links ? `<p class="co-note">${links}</p>` : ""}${hist}${notes.length ? `<p class="co-note">${notes.join(" ")}</p>` : ""}`;
+  }
+
+  // ---------- comps ----------
+  const COLS = [["mcap", "Mkt cap"], ["pe", "P/E"], ["evs", "EV/Sales"], ["evebitda", "EV/EBITDA"], ["ps", "P/S"], ["growth", "Rev. y/y"], ["opMargin", "Op. mgn"]];
+  const compCell = (k, v) => (v == null ? "—" : k === "mcap" ? money(v) : k === "growth" ? `<span class="${cls(v)}">${signed(v)}</span>` : k === "opMargin" ? pct(v) : `${num(v, 1)}×`);
+  const prem = (v) => (v == null ? "—" : `${Math.abs(v) < 0.005 ? "in line" : `${Math.abs(v * 100).toFixed(0)}% ${v > 0 ? "premium" : "discount"}`}`);
+  function compsSummary() {
+    const c = C.comps, head = `<div class="co-sec">Compared with peers</div>`;
+    if (!c || c.loading) return `${head}<p class="none">Loading peers…</p>`;
+    if (!c.ok || !c.peers.length) return `${head}<p class="co-note">${esc(c.needContact ? "The SEC asks for a contact email before peers can load." : c.error || "No peers to compare with.")} <button type="button" class="co-linkb" data-tab="comps">Open Comps</button></p>`;
+    const tiles = COLS.slice(1, 5).filter(([k]) => !(c.financial && (k === "evs" || k === "evebitda")))
+      .map(([k, l]) => `<div><span>${l}</span><b>${compCell(k, c.self[k])}</b><em>peers ${compCell(k, c.median[k])}${c.premium[k] != null ? ` · ${prem(c.premium[k])}` : ""}</em></div>`).join("");
+    return `${head}<div class="co-stats">${tiles}</div><p class="co-note">Median of ${c.peers.map((p) => esc(p.sym)).join(", ")}. <button type="button" class="co-linkb" data-tab="comps">See comps</button></p>`;
+  }
+  function compsTab(d) {
+    const c = C.comps;
+    if (!d.sec || !d.summary) return `<p class="co-note">${esc(d.reason || "No SEC financials for this symbol, so there is nothing to compare.")}</p>`;
+    if (!c || c.loading) return `<p class="none">Loading peers and their SEC filings… the first time can take a few seconds.</p>`;
+    if (c.needContact) return contactForm();
+    const addForm = `<form class="co-addpeer" id="copeer"><input id="copeerin" spellcheck="false" maxlength="15" placeholder="Add a ticker" aria-label="Add a peer ticker" required><button type="submit">Add peer</button>${c.custom ? `<button type="button" class="co-linkb" data-peerreset>Reset to default peers</button>` : ""}<span class="dim">${esc(C.peerMsg)}</span></form>`;
+    if (!c.ok) return `<p class="co-note">${esc(c.error || "Couldn't load peers.")} <button type="button" class="co-linkb" data-compsretry>Try again</button></p>${c.canAdd ? addForm : ""}`;
+    const row = (p, self) => `<tr class="${self ? "co-self" : "co-link"}" ${self ? "" : `data-peer="${esc(p.sym)}" title="Open ${esc(p.sym)}"`}><td><b>${esc(p.sym)}</b><em>${esc(p.name)}${p.note ? ` · ${esc(p.note)}` : ""}</em></td>${COLS.map(([k]) => `<td>${compCell(k, p[k])}</td>`).join("")}<td>${self ? "" : `<button type="button" class="co-x" data-peerdel="${esc(p.sym)}" aria-label="Remove ${esc(p.sym)}">×</button>`}</td></tr>`;
+    return `<p class="co-note">${c.custom ? "Your peer list." : c.industry ? `Closest by market value in <b>${esc(c.industry)}</b> (Nasdaq's industry)${c.fromSector ? `; ${c.fromSector} from the wider ${esc(c.sector)} sector because the industry has too few` : ""}.` : `Closest by market value in the ${esc(c.sector)} sector.`}</p>
+      <div class="co-tw"><table class="co-tab co-comps num"><thead><tr><th>Company</th>${COLS.map(([, l]) => `<th>${l}</th>`).join("")}<th></th></tr></thead><tbody>
+        ${row(c.self, true)}${c.peers.map((p) => row(p, false)).join("")}
+        <tr class="co-med"><td><b>Peer median</b></td>${COLS.map(([k]) => `<td>${compCell(k, c.median[k])}</td>`).join("")}<td></td></tr>
+        <tr class="co-prem"><td>${esc(C.sym)} premium / discount</td>${COLS.map(([k]) => `<td>${k in c.premium ? (c.premium[k] == null ? "—" : `<span title="${prem(c.premium[k])}">${signed(c.premium[k], 0)}</span>`) : ""}</td>`).join("")}<td></td></tr>
+      </tbody></table></div>
+      ${addForm}
+      <p class="co-note">Today's price against the last twelve months in each company's 10-Q/10-K filings; growth is against the twelve months before. The median leaves out ${esc(C.sym)}. "—" means missing or not meaningful (a loss, for example)${c.financial ? "; EV multiples aren't meaningful for financial companies" : ""}.</p>`;
+  }
+  function savePeers(list) {
+    const sym = C.sym;
+    api.page.invoke("company:peers", sym, list).then(() => { if (sym === C.sym) { section("comps"); render(); } });
   }
   const contactForm = () => `<div class="co-contact"><h3>One-time setup</h3><p>The SEC asks apps that read its filings to include a contact email in each request. Tickerkite sends it only to sec.gov, in the request header.</p>
     <form class="cform" id="cocontact"><input type="email" placeholder="you@example.com" aria-label="Contact email for SEC requests" required><button type="submit">Save</button><span class="dim"></span></form></div>`;
 
   // ---------- tabs ----------
   function overview(d) {
-    const s = d.summary, v = d.valuation || {}, p = d.profile || {};
-    const stats = s ? [
-      ["Market cap", money(v.mcap)], ["P/E (TTM)", v.pe != null ? num(v.pe, 1) : s.ttm.eps != null && s.ttm.eps <= 0 ? "loss" : "—"], ["Price / sales", v.ps != null ? num(v.ps, 1) : "—"],
-      ["Revenue (TTM)", money(s.ttm.revenue)], ["Net income (TTM)", money(s.ttm.netIncome)], ["EPS (TTM)", s.ttm.eps != null ? "$" + num(s.ttm.eps) : "—"],
-      ["Gross margin", pct(s.ttm.grossMargin)], ["Operating margin", pct(s.ttm.opMargin)], ["Cash", money(s.balance.cash)], ["Debt", money(s.balance.debt)]
-    ] : [];
-    const pr = v.peRange;
+    const s = d.summary, pr = d.valuation?.peRange;
     return `${priceChart(C.chart?.points)}
-      ${s ? `<div class="co-stats">${stats.map(([k, x]) => `<div><span>${k}</span><b>${x}</b></div>`).join("")}</div>
+      ${s ? `${keyBlock(d)}
       ${pr ? `<p class="co-note">P/E is in the <b>${ordinal(Math.round(pr.pct * 100))} percentile</b> of its own 5-year range (${num(pr.min, 0)}–${num(pr.max, 0)}, median ${num(pr.median, 0)}).</p>` : ""}
+      ${earningsBlock(d)}
+      ${compsSummary()}
       <div class="co-sec">Revenue and net income by fiscal year</div>${bars(d.statements.annual)}` : `<p class="co-note">${esc(d.reason || "No SEC financials for this symbol.")}</p>`}
       ${C.note?.sym === C.sym && C.note.text ? `<div class="co-sec">Your note</div><p class="co-mynote" data-tab="notes" title="Open your note">${esc(C.note.text.length > 280 ? C.note.text.slice(0, 280) + "…" : C.note.text)}</p>` : ""}
-      <div class="co-sec">Latest headlines</div>${newsList(C.news, 5)}`;
+      <div class="co-sec">Latest headlines</div>${newsList(6)}${C.news?.items?.length > 6 ? `<p class="co-note"><button type="button" class="co-linkb" data-tab="news">All headlines</button></p>` : ""}`;
   }
 
   // ---------- your notes (saved as you type) ----------
@@ -235,10 +350,13 @@
     else if (C.err) body = `<p class="co-note">${esc(C.err)}</p>`;
     else if (d?.needContact) body = contactForm();
     else if (d?.error) body = `<p class="co-note">${esc(d.error)}</p>`;
-    else if (d) body = ({ overview, financials, holders, insiders, filings, news: () => newsList(C.news), notes: notesTab })[C.tab](d);
+    else if (d) body = ({ overview, financials, comps: compsTab, holders, insiders, filings, news: () => newsList(), notes: notesTab })[C.tab](d);
+    // sections arrive one by one: keep what's being typed in the add-peer box across re-renders
+    const peerIn = $("#copeerin"), typed = peerIn?.value || "", hadPeer = peerIn && document.activeElement === peerIn;
     const hadNote = document.activeElement?.id === "conote", caret = hadNote ? document.activeElement.selectionStart : 0;
     el.innerHTML = `<div class="co">${head}<div class="co-body">${body || ""}</div></div>`;
     if (hadNote) { const t = $("#conote"); if (t) { t.focus(); t.setSelectionRange(caret, caret); } }
+    const newPeer = $("#copeerin"); if (newPeer) { newPeer.value = typed; if (hadPeer) newPeer.focus(); }
     const fs = el.querySelector(".co-fs-wrap"); if (fs) fs.scrollLeft = fs.scrollWidth; // latest period in view
   }
 
@@ -271,7 +389,11 @@
     const o = e.target.closest("[data-open]"); if (o) return open(o.dataset.open);
     if (e.target.closest("[data-cmdk]")) return window.WireCommand?.open();
     if (e.target.closest("[data-chart]")) return window.WireApp.openInstrument(C.sym);
-    if (e.target.closest("[data-reload]")) { C.holders = null; C.insiders = null; C.news = null; return load(true); }
+    if (e.target.closest("[data-reload]")) { Object.assign(C, { holders: null, insiders: null, news: null, earnings: null, comps: null }); return load(true); }
+    const del = e.target.closest("[data-peerdel]"); if (del) { C.peerMsg = ""; return savePeers(C.comps.peers.map((p) => p.sym).filter((s) => s !== del.dataset.peerdel)); }
+    if (e.target.closest("[data-peerreset]")) { C.peerMsg = ""; return savePeers(null); }
+    if (e.target.closest("[data-compsretry]")) { section("comps"); return render(); }
+    const peer = e.target.closest("[data-peer]"); if (peer) return open(peer.dataset.peer, "overview");
     if (e.target.closest("[data-watch]")) { api.addWatch(C.sym).then((r) => { if (r.ok && C.data) { C.data.watch = true; renderDetail(); } }); return; }
     if (e.target.closest("[data-port]")) { const sym = C.sym; window.WireApp.setPage("portfolio"); setTimeout(() => { const i = $("#pfadd input[name=sym]"); if (i) { i.value = sym; $("#pfadd input[name=shares]")?.focus(); } }, 150); return; }
     const s = e.target.closest("[data-sid]"); if (s) { if (!window.WireInstrument.onStory?.(s.dataset.sid) && s.dataset.url) api.open(s.dataset.url); return; }
@@ -327,11 +449,20 @@
   window.addEventListener("beforeunload", saveNote);
   $("#company").addEventListener("change", (e) => { if (e.target.id === "coonly") { C.onlyTrades = e.target.checked; render(); } });
   $("#company").addEventListener("submit", async (e) => {
+    if (e.target.id === "copeer") {
+      e.preventDefault();
+      const input = $("#copeerin"), add = input.value.trim().toUpperCase().replace(/^\$/, "").replace(/\./g, "-");
+      const have = C.comps?.peers?.map((p) => p.sym) || [];
+      C.peerMsg = !/^[A-Z][A-Z0-9-]{0,9}$/.test(add) ? "Enter a ticker, like MSFT." : add === C.sym ? "That's this company." : have.includes(add) ? `${add} is already listed.` : have.length >= 15 ? "That's the most peers (15)." : "";
+      if (C.peerMsg) return render();
+      input.value = "";
+      return savePeers([...have, add]);
+    }
     if (e.target.id !== "cocontact") return;
     e.preventDefault();
     const r = await api.setSecContact(e.target.querySelector("input").value);
     if (!r.ok) { e.target.querySelector("span").textContent = r.error; return; }
-    C.insiders = null; load(true);
+    Object.assign(C, { insiders: null, earnings: null, comps: null }); load(true);
   });
 
   (window.WirePages ||= {}).company = {
@@ -341,7 +472,7 @@
       if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       const i = TABS.findIndex(([k]) => k === C.tab);
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); C.tab = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length][0]; render(); loadTab(); }
-      else if (/^[1-7]$/.test(e.key) && !e.metaKey) { C.tab = TABS[+e.key - 1][0]; render(); loadTab(); }
+      else if (/^[1-8]$/.test(e.key) && !e.metaKey) { C.tab = TABS[+e.key - 1][0]; render(); loadTab(); }
       else if (e.key === "/" ) { e.preventDefault(); sIn.focus(); }
       else if ((e.key === "Enter" || e.key === "o") && C.sym) window.WireApp.openInstrument(C.sym);
     },
