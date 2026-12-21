@@ -258,7 +258,8 @@ function create(ctx, opts = {}) {
       const st = M.seriesStats(s, today);
       let hi = s[0], lo = s[0];
       for (const p of s) { if (p[1] > hi[1]) hi = p; if (p[1] < lo[1]) lo = p; }
-      return { id, name, group: grp, stats: { ...st, pctileAll: M.percentile(s.map((p) => p[1]), st.last), hiAll: { v: hi[1], d: hi[0] }, loAll: { v: lo[1], d: lo[0] } }, start: s[0][0] };
+      const avg = +(s.reduce((t, p) => t + p[1], 0) / s.length).toFixed(1);
+      return { id, name, group: grp, stats: { ...st, pctileAll: M.percentile(s.map((p) => p[1]), st.last), hiAll: { v: hi[1], d: hi[0] }, loAll: { v: lo[1], d: lo[0] }, avgAll: avg }, start: s[0][0] };
     });
     return { at: b.at, rows, start: rows.map((r) => r.start).filter(Boolean).sort()[0] || null };
   }

@@ -27,7 +27,7 @@
     ["mc", "MC", "PORTFOLIO MONTE CARLO", "O", "1–5 TIME FRAME · R RERUN · P PATHS · V VALUE / RETURN · 10,000 RUNS, YAHOO DAILY CLOSES"],
     ["mna", "MA", "MERGERS AND ACQUISITIONS", "Q", "/ SEARCH · ↑↓ MOVE · ↵ OPEN FILING · R REFRESH · SEC EDGAR FILINGS"],
     ["sectors", "SEC", "SECTOR DEEP DIVES", "N", "←→ SECTOR · 1–7 PERIOD · ↑↓ MOVE · ↵ CHART · ESC BACK · R REFRESH"],
-    ["credit", "CDS", "CREDIT: 5-YEAR CDS AND CORPORATE BOND SPREADS", "R", "↑↓ MOVE · 1/2 VIEW · C CHART FULL WIDTH · R RELOAD · DTCC PUBLIC SWAP DATA · ICE BOFA VIA FRED"],
+    ["credit", "CDS", "CREDIT", "R", "BP · WIDER = RED · ↑↓ MOVE · B CDS / BONDS · C EXPAND CHART · [ ] RANGE · R RELOAD"],
     ["multiples", "VAL", "VALUATION LOWS: S&P 500 MULTIPLES AT THEIR 1M–MAX LOWS", "V", "B SCAN / BACKTEST · [ ] MULTIPLE · 1–6 WINDOW · T TOLERANCE · A AT LOW ONLY · ↑↓ MOVE · ↵ COMPANY · ESC BACK · R REFRESH"]
   ];
   // Top-level tabs and their sub-tabs (page ids). A group with one page shows no sub-row.

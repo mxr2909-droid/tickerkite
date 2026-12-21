@@ -319,6 +319,7 @@ function seriesStats(series, today, extra) {
     for (const [d, v] of Object.entries(extra)) if (d > from) { prints += v.n; sessions++; }
     out.prints30 = prints; out.sessions30 = sessions; out.thin = sessions < 10;
     out.conv = !!extra[lastDate]?.conv;
+    out.lastN = extra[lastDate]?.n ?? null;
   }
   return out;
 }
