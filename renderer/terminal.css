@@ -293,3 +293,28 @@
 .fb-ipop .ib-f{display:flex;gap:6px;justify-content:flex-end;padding-top:4px}
 .fb-ipop .ib-f button{padding:3px 8px;border:1px solid var(--line-2);color:var(--dim);font:600 10px var(--mono);letter-spacing:.05em}
 .fb-ipop .ib-f button:hover{color:var(--fg-strong);border-color:var(--accent)}
+
+/* ---------- header rows: "CODE Label" tabs, the selected one filled; the second row also carries the page header ---------- */
+[data-theme="terminal"] .fbar{height:36px;gap:10px;background:var(--bg)}
+[data-theme="terminal"] .fb-codes{gap:2px}
+[data-theme="terminal"] .fb-codes button,[data-theme="terminal"] .fs-tabs button{font:600 11.5px var(--mono);letter-spacing:.02em;color:var(--fg-strong);padding:5px 10px;border:0;background:transparent;white-space:nowrap}
+[data-theme="terminal"] :is(.fb-codes,.fs-tabs) button b{color:var(--accent);font-weight:600;margin-right:2px}
+[data-theme="terminal"] :is(.fb-codes,.fs-tabs) button:hover{background:var(--surface)}
+[data-theme="terminal"] :is(.fb-codes,.fs-tabs) button[aria-selected="true"]{background:var(--sel);color:var(--sel-ink)}
+[data-theme="terminal"] :is(.fb-codes,.fs-tabs) button[aria-selected="true"] b{color:var(--sel-ink);opacity:.8}
+[data-theme="terminal"] .fsub{align-items:center;gap:14px;height:38px;padding:0 14px 0 0;background:var(--surface);border-bottom:1px solid var(--line-2);white-space:nowrap;overflow:hidden;font-size:11px;letter-spacing:.05em}
+[data-theme="terminal"] .fs-tabs{display:flex;align-self:stretch;flex:none}
+[data-theme="terminal"] .fs-tabs button{padding:0 14px;height:100%}
+.fsub .ph-title{color:var(--fg-strong);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fsub .ph-tools{display:flex;gap:3px;flex:none}
+.fsub .ph-tools:empty{display:none}
+.fsub .ph-tools button{font:600 10.5px var(--mono);letter-spacing:.05em;padding:3px 8px;background:var(--surface-2,var(--bg));color:var(--fg);border:0;cursor:pointer}
+.fsub .ph-tools button:hover{color:var(--fg-strong)}
+.fsub .ph-tools button[aria-selected="true"]{background:var(--sel);color:var(--sel-ink)}
+.fsub .ph-status{color:var(--fg);flex:none;margin-left:auto}
+.fsub .ph-status:empty{display:none}
+.fsub .ph-status:empty + .ph-pulled{margin-left:auto}
+.fsub .ph-pulled{color:var(--dim);flex:none}
+.fsub .ph-pop{margin-left:4px;border:0;background:var(--bg)}
+[data-theme="terminal"] .fs-tabs button{display:flex;align-items:center;gap:6px}
+[data-theme="terminal"] .fb-codes button{display:inline-flex;align-items:center;gap:6px}

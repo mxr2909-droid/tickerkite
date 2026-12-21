@@ -234,8 +234,10 @@
   }
   function updateProgress() { const el = root.querySelector(".cr-prog"); if (el) el.innerHTML = progress(); }
   function bar() {
-    const title = P.view === "cds" ? "CREDIT DEFAULT SWAPS, 5Y" : "CORPORATE BOND SPREADS, ICE BOFA OAS";
-    return `<div class="cr-bar"><b class="cr-ttl">${title}</b><span class="cr-tog" role="tablist"><button type="button" role="tab" data-view="cds" aria-selected="${P.view === "cds"}">CDS</button><button type="button" role="tab" data-view="bonds" aria-selected="${P.view === "bonds"}">BONDS</button></span><span class="cr-prog">${progress()}</span></div>`;
+    const wc = window.WireChrome;
+    wc?.title?.("credit", P.view === "cds" ? "CREDIT DEFAULT SWAPS, 5Y" : "CORPORATE BOND SPREADS, ICE BOFA OAS");
+    wc?.tools?.("credit", `<button type="button" role="tab" data-view="cds" aria-selected="${P.view === "cds"}">CDS</button><button type="button" role="tab" data-view="bonds" aria-selected="${P.view === "bonds"}">BONDS</button>`);
+    return `<div class="cr-bar">${`<span class="cr-prog">${progress()}</span>`}</div>`;
   }
   function foot() {
     const thr = P.view === "cds" ? (asOf() ? `THROUGH ${dShort(asOf()).toUpperCase()} · DTCC END OF DAY` : "DTCC PUBLIC SWAP DATA")
@@ -449,6 +451,8 @@
     const tr = at(e, "tr[data-id]"); if (tr) select(tr.dataset.id);
   }
   root.addEventListener("click", onClick);
+  // the CDS / BONDS toggle lives in the header's second row (#phTools, built later by chrome.js)
+  document.addEventListener("click", (e) => { if (P.active) { const v = at(e, "#phTools [data-view]"); if (v) setView(v.dataset.view); } });
   pane.addEventListener("click", onClick);
   function hover(e) {
     const hit = at(e, "[data-hit]"); if (!hit) return;

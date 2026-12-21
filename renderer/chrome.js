@@ -1,5 +1,5 @@
 /* Tickerkite terminal chrome: the function-code bar across the top, a header strip per page
-   (CODE · TITLE · status on the left, "PULLED N MINUTES AGO" on the right) and the key-hint footer.
+   (the group's pages as "CODE Label" tabs, then the page title, its tools and status, "PULLED N MIN AGO" on the right) and the key-hint footer.
    Built once and shown only under [data-theme="terminal"] (terminal.css); the classic theme keeps the
    segmented page switcher in the title bar. Pages report their data time with WireChrome.pulled(page, ts)
    and an optional status with WireChrome.status(page, text). */
@@ -31,38 +31,44 @@
     ["multiples", "VAL", "VALUATION LOWS: S&P 500 MULTIPLES AT THEIR 1M–MAX LOWS", "V", "B SCAN / BACKTEST · [ ] MULTIPLE · 1–6 WINDOW · T TOLERANCE · A AT LOW ONLY · ↑↓ MOVE · ↵ COMPANY · ESC BACK · R REFRESH"]
   ];
   // Top-level tabs and their sub-tabs (page ids). A group with one page shows no sub-row.
+  // [label, pages, code]: the top row reads "CODE Label"; the second row lists the group's pages the same way
   const GROUPS = [
-    ["NEWS", ["news", "brief"]],
-    ["MACRO", ["score", "calendar", "fed", "curve", "warn", "factor"]],
-    ["MARKETS", ["markets", "map", "fx", "mna"]],
-    ["SECTORS", ["sectors"]],
-    ["VALUATION", ["multiples"]],
-    ["CREDIT", ["credit"]],
-    ["GRAPHS", ["graphs"]],
-    ["EQUITY", ["screen", "company", "mc"]],
-    ["PORTFOLIO", ["portfolio"]]
+    ["News", ["news", "brief"], "TOP"],
+    ["Macro", ["score", "calendar", "fed", "curve", "warn", "factor"], "ECON"],
+    ["Markets", ["markets", "map", "fx", "mna"], "MKT"],
+    ["Sectors", ["sectors"], "SEC"],
+    ["Valuation", ["multiples"], "VAL"],
+    ["Credit", ["credit"], "CDS"],
+    ["Graphs", ["graphs"], "GP"],
+    ["Equity", ["screen", "company", "mc"], "EQ"],
+    ["Portfolio", ["portfolio"], "PORT"]
   ];
+  // short page names for the second row
+  const SHORT = { news: "News", brief: "Brief", score: "Scorecard", calendar: "Calendar", fed: "Fed Path", curve: "Yield Curve", warn: "Warnings", factor: "Factors", markets: "Indices", map: "Sector Map", fx: "Currencies", mna: "M&A", sectors: "Sectors", multiples: "Valuation Lows", credit: "Credit", graphs: "Graphs", screen: "Screener", company: "Company", mc: "Monte Carlo", portfolio: "Portfolio" };
   // one-letter shortcut per page, pressed with ⌥ (Option); mnemonic: Top, Brief, Economic scorecard, Calendar, Fed, Yield curve, Warnings, fActor, Markets, sector map (Heat), fX, Graphs, Screener, Company (Des), Portfolio, mOnte carlo, M&A (Q), sectors (N, the old fiNtech key), Valuation lows
   const KEYS = { news: "T", brief: "B", score: "E", calendar: "C", fed: "F", curve: "Y", warn: "W", factor: "A", markets: "M", map: "H", fx: "X", graphs: "G", screen: "S", company: "D", portfolio: "P", mc: "O", mna: "Q", sectors: "N", multiples: "V", credit: "R" };
   const groupOf = (p) => GROUPS.findIndex((g) => g[1].includes(p));
   const lastIn = {};   // group index -> last page opened in it
   const META = Object.fromEntries(PAGES.map((p) => [p[0], { code: p[1], title: p[2], digit: p[3], hint: p[4] }]));
-  const C = { page: "news", pulled: {}, status: {} };
+  const C = { page: "news", pulled: {}, status: {}, title: {}, tools: {} };
 
   // ---------- build ----------
   const bar = document.createElement("header");
   bar.className = "fbar";
   bar.innerHTML = `<div class="fb-logo" aria-hidden="true"><svg viewBox="0 0 148 90" width="26" height="16"><path fill="#F47321" d="M0 0H40V64C40 76 56 81 72 81V90C30 90 0 84 0 70Z"/><path fill="#005030" d="M148 0H108V64C108 76 92 81 76 81V90C118 90 148 84 148 70Z"/></svg><span>TICKER<br>KITE</span></div>
-    <nav class="fb-codes" role="tablist" aria-label="Sections">${GROUPS.map(([name, pages], i) =>
-      `<button type="button" role="tab" data-g="${i}" aria-selected="false" title="${esc(name)}${pages.length === 1 ? ` (⌥${KEYS[pages[0]]})` : ""}">${name}</button>`).join("")}</nav>
+    <nav class="fb-codes" role="tablist" aria-label="Sections">${GROUPS.map(([name, pages, code], i) =>
+      `<button type="button" role="tab" data-g="${i}" aria-selected="false" title="${esc(name)}${pages.length === 1 ? ` (⌥${KEYS[pages[0]]})` : ""}"><b>${code}</b> ${esc(name)}</button>`).join("")}</nav>
     <button type="button" class="fb-upd" id="fbUpd" hidden></button>
     <button type="button" class="fb-bell" id="fbBell" aria-haspopup="dialog" aria-expanded="false" title="Alerts inbox: every notification Tickerkite has sent"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5v2.6L2 11v1h12v-1l-1.5-2.4V6A4.5 4.5 0 0 0 8 1.5ZM6.3 13.2a1.8 1.8 0 0 0 3.4 0Z" fill="currentColor"/></svg><b id="fbBellN"></b></button>
     <button type="button" class="fb-health" id="fbHealth" aria-haspopup="dialog" aria-expanded="false" title="Data health: is each source loading and fresh?"><i></i><span>DATA</span></button>
     <span class="fb-clock num" id="fbClock"></span>`;
   $("#app").prepend(bar);
   const sub = document.createElement("nav");
-  sub.className = "fsub"; sub.setAttribute("role", "tablist"); sub.setAttribute("aria-label", "Pages"); sub.hidden = true;
+  sub.className = "fsub"; sub.setAttribute("aria-label", "Pages");
+  // second row: the group's pages, then this page's header (title, page tools, status, pulled time, pop out)
+  sub.innerHTML = `<span class="fs-tabs" role="tablist"></span><b class="ph-code" id="phCode" hidden></b><span class="ph-title" id="phTitle"></span><span class="ph-tools" id="phTools"></span><span class="ph-status" id="phStatus"></span><span class="ph-pulled num" id="phPulled"></span><button type="button" class="ph-pop" id="phPop" title="Open this page in its own window (⌘⇧N) · Window › Tile Windows (⌘⌥T) arranges them">⧉ POP OUT</button>`;
   bar.after(sub);
+  const tabsEl = sub.querySelector(".fs-tabs");
 
   // ---------- data health light (src/main.js healthSnapshot) ----------
   const pop = document.createElement("div");
@@ -148,11 +154,7 @@
     window.wire.page.invoke("health:get").then((h) => { H = h; paintHealth(); }).catch(() => {});
   }
 
-  const head = document.createElement("div");
-  head.className = "phead";
-  head.innerHTML = `<b class="ph-code" id="phCode">TOP</b><span class="ph-title" id="phTitle">TOP NEWS</span><span class="ph-status" id="phStatus"></span><span class="ph-pulled num" id="phPulled"></span><button type="button" class="ph-pop" id="phPop" title="Open this page in its own window (⌘⇧N) · Window › Tile Windows (⌘⌥T) arranges them">⧉ POP OUT</button>`;
-  $(".main").prepend(head);
-  head.querySelector("#phPop").addEventListener("click", () => window.wire?.popout(window.WireApp?.page?.() || "news"));
+  sub.querySelector("#phPop").addEventListener("click", () => window.wire?.popout(window.WireApp?.page?.() || "news"));
 
   const hint = document.createElement("span");
   hint.className = "khint"; hint.id = "khint";
@@ -162,7 +164,7 @@
     const b = e.target.closest("button[data-g]"); if (!b) return;
     const i = +b.dataset.g; window.WireApp?.setPage(lastIn[i] || GROUPS[i][1][0]);
   });
-  sub.addEventListener("click", (e) => { const b = e.target.closest("button[data-p]"); if (b) window.WireApp?.setPage(b.dataset.p); });
+  tabsEl.addEventListener("click", (e) => { const b = e.target.closest("button[data-p]"); if (b) window.WireApp?.setPage(b.dataset.p); });
   // ⌥ + letter jumps straight to a page (by physical key, so macOS Option characters don't interfere); the pages' own plain-letter keys stay free
   document.addEventListener("keydown", (e) => {
     if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || !/^Key[A-Z]$/.test(e.code)) return;
@@ -175,7 +177,7 @@
   function ago(ts) {
     const m = Math.round((Date.now() - ts) / 60e3);
     if (m < 1) return "JUST NOW";
-    if (m < 60) return `${m} MINUTE${m === 1 ? "" : "S"} AGO`;
+    if (m < 60) return `${m} MIN AGO`;
     const h = Math.round(m / 60);
     if (h < 48) return `${h} HOUR${h === 1 ? "" : "S"} AGO`;
     return `${Math.round(h / 24)} DAYS AGO`;
@@ -186,17 +188,18 @@
     if (gi >= 0) lastIn[gi] = C.page;
     bar.querySelectorAll("button[data-g]").forEach((b) => b.setAttribute("aria-selected", String(+b.dataset.g === gi)));
     const pages = gi >= 0 ? GROUPS[gi][1] : [];
-    sub.hidden = pages.length < 2;
-    if (!sub.hidden && sub.dataset.g !== String(gi)) {
-      sub.dataset.g = gi;
-      sub.innerHTML = pages.map((p) => `<button type="button" role="tab" data-p="${p}" aria-selected="false" title="${esc(META[p].title.charAt(0) + META[p].title.slice(1).toLowerCase())} (⌥${KEYS[p]})"><b>${META[p].code}</b><i>${KEYS[p]}</i></button>`).join("");
+    if (tabsEl.dataset.g !== String(gi)) {
+      tabsEl.dataset.g = gi;
+      tabsEl.innerHTML = pages.map((p) => `<button type="button" role="tab" data-p="${p}" aria-selected="false" title="${esc(META[p].title.charAt(0) + META[p].title.slice(1).toLowerCase())} (⌥${KEYS[p]})"><b>${META[p].code}</b> ${esc(SHORT[p] || META[p].code)}</button>`).join("");
     }
-    sub.querySelectorAll("button[data-p]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.p === C.page)));
+    tabsEl.querySelectorAll("button[data-p]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.p === C.page)));
     $("#phCode").textContent = m.code;
-    $("#phTitle").textContent = m.title;
+    $("#phTitle").textContent = C.title[C.page] ?? m.title;
+    const tools = C.tools[C.page] || "";
+    if ($("#phTools").dataset.html !== tools) { $("#phTools").innerHTML = tools; $("#phTools").dataset.html = tools; }
     $("#phStatus").textContent = C.status[C.page] || "";
     const p = C.pulled[C.page];
-    $("#phPulled").textContent = p == null ? "" : typeof p === "string" ? p : (C.page === "news" || C.page === "brief" ? "PULLED " : "DATA PULLED ") + ago(p);
+    $("#phPulled").textContent = p == null ? "" : typeof p === "string" ? p : "PULLED " + ago(p);
     hint.textContent = m.hint + " · ⌘K GO TO";
   }
   function clock() {
@@ -210,6 +213,10 @@
     /** ts: epoch ms of the page's data, or a ready-made string ("UPDATING…"); null clears it. */
     pulled(page, ts) { C.pulled[page] = ts || null; if (page === C.page) paint(); },
     status(page, text) { C.status[page] = text || ""; if (page === C.page) paint(); },
+    /** replace the page's title in the second row (null restores the default) */
+    title(page, text) { if (text == null) delete C.title[page]; else C.title[page] = text; if (page === C.page) paint(); },
+    /** page controls shown after the title (an HTML string; the page listens for clicks on #phTools itself) */
+    tools(page, html) { C.tools[page] = html || ""; if (page === C.page) paint(); },
     codes: () => PAGES.map(([p, code]) => [code, p])
   };
   // the menu toggle (View › Switch Theme); after any switch the page redraws so tile colors follow the theme
