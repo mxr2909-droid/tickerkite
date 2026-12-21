@@ -35,14 +35,10 @@
   const GROUPS = [
     ["News", ["news", "brief"], "TOP"],
     ["Macro", ["score", "calendar", "fed", "curve", "warn", "factor"], "ECON"],
-    ["Markets", ["markets", "map", "fx", "mna"], "MKT"],
-    ["Sectors", ["sectors"], "SEC"],
-    ["Valuation", ["multiples"], "VAL"],
-    ["Credit", ["credit"], "CDS"],
-    ["Graphs", ["graphs"], "GP"],
-    ["Equity", ["screen", "company", "mc"], "EQ"],
-    ["Portfolio", ["portfolio"], "PORT"]
+    ["Markets", ["markets", "map", "sectors", "credit", "fx", "mna", "graphs"], "MKT"],
+    ["Equity", ["screen", "company", "multiples", "mc"], "EQ"]
   ];
+  // Portfolio has no tab: it opens with ⌥P, ⌘K PORT or View › Portfolio
   // short page names for the second row
   const SHORT = { news: "News", brief: "Brief", score: "Scorecard", calendar: "Calendar", fed: "Fed Path", curve: "Yield Curve", warn: "Warnings", factor: "Factors", markets: "Indices", map: "Sector Map", fx: "Currencies", mna: "M&A", sectors: "Sectors", multiples: "Valuation Lows", credit: "Credit", graphs: "Graphs", screen: "Screener", company: "Company", mc: "Monte Carlo", portfolio: "Portfolio" };
   // one-letter shortcut per page, pressed with ⌥ (Option); mnemonic: Top, Brief, Economic scorecard, Calendar, Fed, Yield curve, Warnings, fActor, Markets, sector map (Heat), fX, Graphs, Screener, Company (Des), Portfolio, mOnte carlo, M&A (Q), sectors (N, the old fiNtech key), Valuation lows
