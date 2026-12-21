@@ -38,30 +38,20 @@ The installer lands in `dist/`. Without an Apple Developer ID certificate the bu
 
 ### Themes
 
-Tickerkite opens in the **Terminal** theme: near-black background, cyan accents, monospace uppercase labels and square tiles. Across the top is a row of function codes, one per page, with the New York time on the right:
+Tickerkite opens in the **Terminal** theme: near-black background, blue accents, monospace uppercase labels and square tiles. The header has two rows. The top row holds the logo, four tabs, the alerts bell, the data-health light and the New York time. The second row lists the pages under the selected tab, then the page's title, its controls and **PULLED N MIN AGO**:
 
-| Code | Page | Shortcut |
-|---|---|---|
-| TOP | News | ⌘⌥1 |
-| BRF | Brief | ⌘⌥0 |
-| ECST | Scorecards (outlook, decile board, recession odds) | ⌘⌥2 |
-| ECO | Calendar | ⌘⌥3 |
-| WEI | Markets heatmap | ⌘⌥4 |
-| MAP | Sector map (sectors that open into their companies, 2D or 3D) | ⌥H |
-| FX | Currencies (megatrends and a two-currency compare) | ⌘⌥X |
-| MA | Mergers and acquisitions (deals for US-listed targets, filters and market charts) | ⌥Q |
-| SEC | Sectors (a deep dive into each of 14 sectors, Fintech included: index vs the market, sub-sectors, leaders, deals and news; FIN opens Fintech) | ⌥N |
-| VAL | Valuation lows (S&P 500 firms at their 1M–max multiple lows, why they might be cheap, and a backtest) | ⌥V |
-| FED | Fed path | ⌘⌥5 |
-| GC | Yield curve | ⌘⌥8 |
-| GP | Graphs | ⌘⌥6 |
-| PORT | Portfolio | ⌘⌥7 |
-| DES | Company | ⌘⌥9 |
-| MC | Portfolio Monte Carlo (10,000 simulated futures against a benchmark) | ⌥O |
+| Tab | Pages (code · shortcut) |
+|---|---|
+| **TOP** News | News (TOP · ⌥T) · Brief (BRF · ⌥B) |
+| **ECON** Macro | Scorecard (ECST · ⌥E; its second row switches to **Warnings**, ⌥W) · Calendar (ECO · ⌥C) · Fed path (FED · ⌥F) · Yield curve (GC · ⌥Y) |
+| **MKT** Markets | Indices (WEI · ⌥M) · Sectors (SEC · ⌥N; its second row switches to the **Map**, ⌥H) · Credit (CDS · ⌥R) · Currencies (FX · ⌥X) · M&A (MA · ⌥Q) · Graphs (GP · ⌥G) |
+| **EQ** Equity | Screener (SCRN · ⌥S) · Company (DES · ⌥D) |
 
-Each page has a header strip (code, title and status on the left, **PULLED N MINUTES AGO** on the right) and a footer with its keys. The same codes work in the ⌘K bar. The older slate/indigo look is still there as **Classic**: switch with **View › Switch Theme** (⌘⌥T) or **Settings › Appearance**. The choice is remembered on this Mac. In Classic, the top bar works as described next.
+**Portfolio** (PORT, ⌥P) has no tab: open it with ⌥P, ⌘K PORT or View › Portfolio. Removed on 2026-12-21: Portfolio Monte Carlo, Factor probabilities and the Valuation lows page (its 5-year P/S percentile lives on as a Screener filter, below).
 
-The top bar's main entries are **Brief · News · Portfolio · Markets ▾ · Macro ▾ · Company**. **Markets ▾** opens Markets, the Sector map, Currencies, M&A, **Sectors** (SEC, ⌥N; the Terminal theme's function-code bar gives it its own **SECTORS** tab, where Fintech used to be), Valuation lows, Yield curve, Fed path and Graphs; **Macro ▾** opens Scorecards and Calendar. A group shows the page you're on. The ⌘⌥0–9 shortcuts, the ⌘K command bar and reopening on your last page work as before. While a page loads it shows placeholder rows, and a failed download says so with a **Try again** button.
+Each page has a footer with its keys. The same codes work in the ⌘K bar. The older slate/indigo look is still there as **Classic**: switch with **View › Switch Theme** (⌘⌥T) or **Settings › Appearance**. The choice is remembered on this Mac. In Classic, the top bar works as described next.
+
+The top bar's main entries are **Brief · News · Portfolio · Markets ▾ · Macro ▾ · Company**. **Markets ▾** opens Markets, the Sector map, Currencies, M&A, **Sectors** (SEC, ⌥N), Yield curve, Fed path and Graphs; **Macro ▾** opens Scorecards and Calendar. A group shows the page you're on. The ⌘⌥0–9 shortcuts, the ⌘K command bar and reopening on your last page work as before. While a page loads it shows placeholder rows, and a failed download says so with a **Try again** button.
 
 | Key | Action |
 |---|---|
@@ -250,7 +240,7 @@ Click a deal for the right pane: buyer, size, offer price per share, sector, and
 | Consumer discretionary | S&P 500 | Internet & broadline retail · Autos & parts · Home improvement & specialty retail · Apparel, footwear & luxury · Travel, leisure & casinos · Restaurants · Homebuilders & household durables | SPY, XLY, RSPD, XRT, ITB |
 | Consumer staples | S&P 500 + BJ, USFD | Big-box & grocery retail · Beverages · Packaged food · Household & personal care · Tobacco · Agricultural products | SPY, XLP, RSPS, PBJ |
 
-**Who is in a sector.** For the eleven GICS sectors the backbone is Wikipedia's list of S&P 500 companies with each one's GICS sector and sub-industry: the same page, parser (`src/multiples-math.js` `parseConstituents`) and cache (`multiples-universe.json`, re-read weekly) as the Valuation lows page. Sub-industries are grouped into the sub-sectors above (mostly GICS industries; the biggest ones are split, such as software vs semiconductors vs hardware in Technology). A sub-industry nobody listed lands in the sector's fallback sub-sector and is named in the data health row. Two share classes of one company count once (GOOGL, not GOOG). A few important non-S&P 500 names are added by hand. Palantir is left out of Aerospace & defense on purpose (it is a software company and, at about four times Lockheed's value, would swamp the index); Energy Transfer is left out of Energy because Nasdaq's screener gives it no market value. **To change a sector, edit `src/sectors-universe.js`**: its sub-sectors (each lists the GICS sub-industries it takes), `symSub` (move one company), `addons` (extra names), `rows` (the hand-picked lists), benchmarks, deal rule and news themes. Sub-sector colors come from a fixed palette by position, so each sub-sector keeps its color.
+**Who is in a sector.** For the eleven GICS sectors the backbone is Wikipedia's list of S&P 500 companies with each one's GICS sector and sub-industry: the same page, parser (`src/multiples-math.js` `parseConstituents`) and cache (`multiples-universe.json`, re-read weekly) as the valuation history. Sub-industries are grouped into the sub-sectors above (mostly GICS industries; the biggest ones are split, such as software vs semiconductors vs hardware in Technology). A sub-industry nobody listed lands in the sector's fallback sub-sector and is named in the data health row. Two share classes of one company count once (GOOGL, not GOOG). A few important non-S&P 500 names are added by hand. Palantir is left out of Aerospace & defense on purpose (it is a software company and, at about four times Lockheed's value, would swamp the index); Energy Transfer is left out of Energy because Nasdaq's screener gives it no market value. **To change a sector, edit `src/sectors-universe.js`**: its sub-sectors (each lists the GICS sub-industries it takes), `symSub` (move one company), `addons` (extra names), `rows` (the hand-picked lists), benchmarks, deal rule and news themes. Sub-sector colors come from a fixed palette by position, so each sub-sector keeps its color.
 
 **Fintech** keeps its own hand-picked list in `src/fintech-universe.js`, unchanged: Nasdaq's industry labels are too loose (they would pull in banks, data processors and software firms that are not fintech), so each company is chosen and given one of eight sub-sectors: Payments & networks, Lending & BNPL, Digital banks, Brokerage & wealth, Crypto & digital assets, Market infrastructure & data, Financial software and Insurtech. To change it, add or remove a row there (symbol, sub-sector, a fallback name and a regex for the names headlines use). The Fintech deep dive looks and behaves as the old Fintech page did.
 
@@ -273,27 +263,15 @@ Click a deal for the right pane: buyer, size, offer price per share, sector, and
 
 The code is `src/sectors-universe.js` (sectors, sub-sectors, add-ons, benchmarks, deal and news rules), `src/sectors.js` (S&P 500 list, universes, Nasdaq caps, Yahoo closes, caches, IPC), `renderer/sectorstats.js` (returns, indexes, sub-sector statistics, deal rule, headline filter, name aliases; tested), `renderer/sectors.js` with `renderer/sectors.css` (page), `src/fintech-universe.js` and `renderer/fintechstats.js` (Fintech's list and rules), `src/fintech.js` (old exports, kept for compatibility), and `test/sectors.test.js`, `test/fintech.test.js` and `test/fintechstats.test.js`.
 
-## Valuation lows (VAL)
+## Valuation history (Screener filter)
 
-**VAL** (⌥V, aliases MULT and LOWS) finds current S&P 500 companies whose valuation multiple sits at its lowest in a chosen window, asks why, and tests whether buying such lows has paid. Pick a multiple (P/E, P/S, P/B, P/FCF, EV/Sales, EV/EBIT, EV/EBITDA), a window (1M, 3M, YTD, 1Y, 5Y or MAX, back to about 2010) and a tolerance (exact, 1, 2 or 5%). Six badges on each company show which windows it is at a low in.
-
-**Price or fundamentals.** Each low is split into the part from the share price and the part from the company's earnings, sales or cash flow, and labelled with a driver: de-rating (price fell), growth (the fundamental rose) or both fell. If 30% or more of a sector is at the same low, the row is flagged sector-wide.
-
-**Point-in-time.** Fundamentals count only from the date their SEC filing was made, and use the original, first-reported values, so a past multiple is what an investor could have seen then. EV multiples are n/a for Financials.
-
-**Detail pane.** The multiple's history chart, the percentile of every multiple, trailing-twelve-month fundamentals, peers (same sub-industry, else sector) and a "Why might it be cheap?" list: 8-K items (restatement, auditor change, restructuring, impairment, officer changes; one is routine, two or more is turnover), late filings, 13D filings, insider open-market trades (10b5-1 plans taken into account), Nasdaq analyst data (earnings surprises, estimate revisions, price target and rating trend, forward P/E), Google News headlines tagged by theme, and the app's own fundamental flags. A heuristic verdict reads earnings-driven, likely explained or no obvious public reason found.
-
-**Backtest.** Month-ends since about 2010: the forward 1, 3, 6 and 12 month total-return excess of the companies at a low against the equal-weight average of all companies with a valid value that day, and against SPY. Newey-West t-stats (hidden under 20 months), quintiles, splits by driver, context, momentum and sector, results by year and an equity curve. **The limits:** only today's S&P 500 members are tested (survivorship bias), SEC data starts 2009 to 2011, filing dates lag the period, restatements are ignored, and the verdict warns about multiple testing. Early runs showed no reliable edge; the one lead, P/S at all-time lows, is a lead and not proof.
-
-**Where the data comes from.** Wikipedia's List of S&P 500 companies (members, re-read weekly), SEC company facts, submissions and Form 4 filings (the User-Agent carries a contact email), Yahoo daily prices since 2009, Nasdaq's analyst endpoints (earnings surprise, forecast, target price) and Google News. The first build takes about 3 minutes for roughly 500 companies, then updates are incremental. Caches are `multiples-*.json` in the app's data folder (about 30 MB). **Known gaps:** about 20 companies (mostly utilities and REITs such as C, DUK, SO, NEE and PLD) whose SEC feed stops early get no multiples (a 200-day staleness rule); Visa and BRK-B are mostly empty (per-class shares); EV/EBIT and EV/EBITDA are missing for companies without operating income (for example XOM).
-
-The code is `src/multiples.js` (downloads, cache, IPC), `src/multiples-math.js` (multiples, lows, decomposition, backtest; tested), `renderer/multiples.js`, `renderer/multiplescharts.js` and `renderer/multiples.css` (page), and `test/multiples.test.js`.
+The Valuation lows page is gone; its engine stays because Sectors and the Screener use it. It keeps a daily history of seven multiples (P/E, P/S, P/B, P/FCF, EV/Sales, EV/EBIT, EV/EBITDA) for current S&P 500 companies. Fundamentals count only from the date their SEC filing was made, using the first-reported values. The Screener's **P/S 5Y %ILE** column comes from it: where today's price/sales sits in the company's own last five years (0 = at its 5-year low, 100 = at its high). Only S&P 500 names have a value. Data: Wikipedia's List of S&P 500 companies (re-read weekly), SEC company facts and Yahoo daily prices since 2009. The code is `src/multiples.js` and `src/multiples-math.js` (tested in `test/multiples.test.js`).
 
 ## RIF bridge (optional)
 
 If the RIF research app's `moat` command is installed (default `~/code/rif/.venv/bin/moat`, or set `"rifPath"` in `prefs.json`), Tickerkite links to it. **Without RIF nothing changes: no buttons, no settings, no background work.**
 
-- **→ RIF** on watchlist rows (hover), Valuation lows rows and the Company page header runs `moat add SYM --status watchlist` (no data pull: RIF's daily refresh fetches it). Tickers already in RIF show "In RIF".
+- **→ RIF** on watchlist rows (hover) and the Company page header runs `moat add SYM --status watchlist` (no data pull: RIF's daily refresh fetches it). Tickers already in RIF show "In RIF".
 - **Alerts:** at launch and hourly, `moat signals --json` is read; new BUY, TARGET HIT, DERATING and OPPORTUNITY signals become notifications ("RIF BUY: MA") in the alerts inbox, which open that company's page. The first run only records what exists.
 - **Daily refresh:** once per weekday after 16:30 New York time, `moat refresh` then `moat check` run in the background (30 minute limit). Last run and any error show in Settings, RIF.
 - It only runs the `moat` program (no shell) and never reads RIF's database. `SEC_USER_AGENT` is taken from the environment, else built from the SEC contact email you gave Tickerkite.
@@ -371,13 +349,13 @@ A dot next to the clock in the top bar shows whether the data is fresh: **green*
 
 ## Warning history
 
-**WARN** (Macro ▾ › Warning history, ⌘⌥W) shows each risk monitor's probability over its whole history with WARNING periods shaded, every past warning (when it began and ended, its peak, whether the event followed, and the S&P 500 over the next 6 and 12 months), the hit rate, and a summary of all monitors. Keys 1–5 switch monitors; Enter opens the model. **REAL TIME** (the default) replays each model as it would have read at the time: refit once a year on data and outcomes known then, so its hit rates and AUC are the honest ones (it still uses today's revised data). **FITTED** draws today's model back over all history, which looks sharper than it really was; warnings during an event (for "new cases only" models) count as "during", not as hits or misses.
+**WARN** (ECON Macro › Scorecard › WARNINGS, ⌥W) shows each risk monitor's probability over its whole history with WARNING periods shaded, every past warning (when it began and ended, its peak, whether the event followed, and the S&P 500 over the next 6 and 12 months), the hit rate, and a summary of all monitors. Keys 1–5 switch monitors; Enter opens the model. **REAL TIME** (the default) replays each model as it would have read at the time: refit once a year on data and outcomes known then, so its hit rates and AUC are the honest ones (it still uses today's revised data). **FITTED** draws today's model back over all history, which looks sharper than it really was; warnings during an event (for "new cases only" models) count as "during", not as hits or misses.
 
 ## Stock screener
 
-**SCRN** (Screener tab, ⌘⌥S) filters the ~600 largest US-listed companies by revenue on market cap, P/E, price/sales, revenue growth, gross/operating/net margin, return on equity, debt/equity, 6- and 12-month return and distance from the 52-week high. Fundamentals come from SEC "frames" (one file per line item for every filer, calendar-year annual figures); prices from a year of Yahoo daily closes. Rebuilt daily (about 2 minutes, in the background).
+**SCRN** (EQ Equity › Screener, ⌥S) filters the ~600 largest US-listed companies by revenue on market cap, P/E, price/sales, revenue growth, gross/operating/net margin, return on equity, debt/equity, 6- and 12-month return and distance from the 52-week high. Fundamentals come from SEC "frames" (one file per line item for every filer, calendar-year annual figures); prices from a year of Yahoo daily closes. Rebuilt daily (about 2 minutes, in the background).
 
-- Presets: Value, Growth, Quality, Momentum, Beaten down, Megacaps; or add your own filters
+- Presets: Value, Growth, Quality, Momentum, Beaten down, **Near 5-year low** (P/S in the bottom 5% of its own 5-year range), Megacaps, Insider buying; or add your own filters
 - Click a column to sort; click a company for its numbers, its Company page, chart, or to add it to the watchlist
 - **Save a screen** with "notify me of new names" and get a Mac notification after a daily rebuild when a company newly passes
 - Ratios past sane limits (P/E over 1,000, etc.) show as "—": filings occasionally carry a value in the wrong unit
@@ -386,16 +364,6 @@ A dot next to the clock in the top bar shows whether the data is fresh: **green*
 ## Portfolio (PORT)
 
 Your holdings with today's gain or loss, total gain against what you paid, the asset mix and the Scorecards outlook for your mix. The **holdings map** draws one block per holding, sized by its value and grouped by asset class, colored by **Today**'s move or by **Total gain** since you bought (needs your average cost). Click a block to open that holding in the right pane. The drawing is in `renderer/portfolio.js` and reuses the treemap layout in `renderer/treemap.js`.
-
-## Portfolio Monte Carlo (MC)
-
-**MC** (Equity › MC, ⌥O) runs 10,000 possible futures for a portfolio and compares them with a benchmark (SPY unless you type another ticker). The portfolio is your Portfolio holdings at today's weights, or one you build: **+ New portfolio** takes any tickers Yahoo Finance carries (stocks, ETFs and funds, indexes such as ^GSPC, crypto; bonds through bond funds such as AGG or TLT) with a weight for each, checks them, and saves it under a name in the **Portfolio** menu, where it can be edited or deleted. Weights that don't add to 100% are scaled. The ticker and benchmark boxes suggest as you type: click into an empty one for a scrollable list of common picks (broad ETFs, bond funds, indexes, your holdings), or type a ticker or a name ("nasdaq", "apple") to search everything Yahoo lists; ↑↓ and Enter pick, Esc closes. Pick a time frame (6M, 1Y, 3Y, 5Y, 10Y, or keys 1–5), a starting capital (empty = your portfolio's value today) and press **Run** (R).
-
-- **Three headline stats:** median ending value, chance of beating the benchmark, chance of ending below where you started.
-- **Simulated Portfolio Paths:** portfolio value over time, every path starting at your capital. Bold line = median, darker band = 25th–75th percentile, lighter band = 5th–95th, dashed line = the benchmark's median, flat line = starting capital, thin lines = a fixed sample of 100 runs (toggle with **Individual runs** or P). Switch the vertical axis between dollars and cumulative return (V). Hover a date for the median, the 5th–95th range and the benchmark's median; the median ending values are labelled at the right edge.
-- **Ending Outperformance vs. Benchmark:** a histogram of each run's ending return minus the benchmark's, in percentage points, with zero marked and the share of runs ahead, behind and tied (within ±0.05 points).
-
-How it works: each run stitches a future together from 20-day stretches of real past trading days (up to ten years of Yahoo dividend-adjusted daily closes), and the portfolio and benchmark always take the same days, so correlations and crashes come from history. The random numbers are seeded: the same holdings, prices and settings give the same result. Holdings with under a year of prices are left out (cash is held flat instead); the weights stay at today's mix; no deposits, withdrawals, fees or taxes; foreign holdings are simulated in their own currency. It shows what the last decade makes plausible. It is not a forecast.
 
 ## Risk monitors
 
@@ -412,19 +380,6 @@ The Brief page (BRF) opens with **risk monitors**: the chance of five major even
 Each card shows today's probability, the usual rate, the 1- and 3-month change, a 3-year trend, what's raising the odds and the model's quality. **WARNING** = 30%+ and at least twice the usual rate; **WATCH** = 1.5× the usual rate or up 8+ points in a month. A Mac notification fires when a monitor reaches WARNING or jumps 10+ points in a month. Click a card to open its full model on the Factor page.
 
 Not included because nothing predicted them better than chance out of sample: a 10% correction within 6 months, and credit spreads widening 1+ point. Models live in `src/monitor-models.js`; rerun the selection script before changing one.
-
-## Factor probabilities
-
-The **FAC** page (Markets ▾ › Factor probabilities, ⌘⌥R) estimates the chance of a **case** from macro factors.
-
-- **Case:** a series, a condition and a window, e.g. "S&P 500 falls 10% or more at any point within 6 months", "a recession within 12 months", "CPI inflation 3% or higher 12 months from now". Pick one of 8 presets or build your own. Series are searched by plain name ("unemployment", "yield curve", "oil").
-- **Factors:** up to 8, each as a level or a 3-, 6- or 12-month change or % change, with an optional lag.
-- **Model:** every past month is labeled with whether the case then happened, and a **logistic regression** on the standardized factors turns today's values into a probability. Standard errors are widened by √(window) because neighboring months share outcomes.
-- **Results:** probability now with a 90% range, the historical base rate, what's pushing today's number up or down, odds ratios per 1 standard deviation with p-values, the case's rate when each factor was in its low, middle or high third, AUC and Brier skill, a held-out test on the most recent quarter of the data, calibration, the probability over time with case months shaded, and a FORMULAS panel. The right pane runs **what-ifs**: change a factor's value and recalculate.
-
-**Recession model (the "New recession within 12 months" preset):** yield curve (10y−3m, level), building permits (12-month % change), fed funds rate (12-month change) and oil price (12-month % change), with shrinkage 10. Chosen by forward selection on cross-validated AUC across six time blocks, 1982–2025: curve alone 0.86, the four together 0.89, and calibrated (Brier 0.083 vs 0.090 for guessing the base rate). It skips months already in a recession, so it learns to see one coming. Unemployment, stocks, claims, sentiment and credit-spread levels added nothing out of sample. Out of sample it rose to about 26–37% before each of the 4 recessions since 1983; false alarms were 1987, 2006 and 2022–25, when the curve inverted with no recession. The Fed term's odds ratio is below 1 because the Fed tends to start cutting just before or as recessions begin.
-
-It's history, not a forecast: how often the case followed conditions like today's. The math is in `src/factor.js`, and the regression helpers it reuses are in `src/regress.js`.
 
 ## Multiple windows
 
@@ -511,10 +466,9 @@ src/sectors-universe.js  the sectors: sub-sectors, GICS mapping, add-ons, hand-p
 src/sectors.js       sectors page: S&P 500 list, per-sector universes, Nasdaq market values, Yahoo closes, caches, data-health rows
 src/fintech-universe.js  the fintech list: companies, sub-sectors, benchmarks (edit this to change Fintech)
 src/fintech.js       old fintech exports, now backed by src/sectors.js
-src/multiples.js     valuation lows page: S&P 500 list, SEC and Yahoo history, Nasdaq analyst data, cache, IPC
+src/multiples.js     valuation history (Screener P/S percentile): S&P 500 list, SEC and Yahoo history, Nasdaq analyst data, cache, IPC
 src/multiples-math.js  multiples, window lows, price-vs-fundamentals split, backtest and t-stats
 src/breadth.js       market breadth: share rising, above 50-day average, new highs and lows, equal-weight vs cap-weight
-src/montecarlo.js    portfolio Monte Carlo: block-bootstrap simulation, percentile paths, outperformance histogram, saved custom portfolios
 src/macro/           scorecards: indicators, data downloads, scoring, default weights
 
 src/macro/           scorecards: indicators, data downloads, scoring, default weights, decile board math
@@ -526,7 +480,6 @@ src/news/rank.js     clustering, tagging and impact scoring
 renderer/sectorstats.js  sector math: returns, indexes, sub-sector stats, deal rule, news filter, name aliases
 renderer/fintechstats.js  Fintech's deal and news rules on top of sectorstats.js
 renderer/sectors.js + sectors.css  the Sectors page (sector picker and deep dive)
-renderer/multiples.js + multiplescharts.js + multiples.css  the Valuation lows page
 renderer/            the terminal UI (HTML/CSS/JS); theme.js + terminal.css + chrome.js are the Terminal theme
 test/                parser and ranking tests (npm test)
 ```

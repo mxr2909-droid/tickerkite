@@ -18,7 +18,7 @@ const PAGE_MODULES = {
   calendar: require("./calendar"), markets: require("./markets"), 
   fed: require("./fed"), graphs: require("./graphs"), recession: require("./recession"),
   board: require("./board"), releases: require("./releases"), portfolio: require("./portfolio"), brief: require("./brief"),
-  mna: require("./mna"), companypage: require("./companypage"), curve: require("./curve"), fx: require("./fx"), sectormap: require("./sectormap"), command: require("./command"), factor: require("./factor"), monitors: require("./monitors"), screen: require("./screen"), montecarlo: require("./montecarlo"), sectors: require("./sectors"), multiples: require("./multiples"), credit: require("./credit"), rif: require("./rif")
+  mna: require("./mna"), companypage: require("./companypage"), curve: require("./curve"), fx: require("./fx"), sectormap: require("./sectormap"), command: require("./command"), factor: require("./factor"), monitors: require("./monitors"), screen: require("./screen"), sectors: require("./sectors"), multiples: require("./multiples"), credit: require("./credit"), rif: require("./rif")
 };
 const bus = new EventEmitter(); // "news" | "quotes" | "scores" after each refresh, for page modules
 const { INDICATORS, SECTIONS, RECESSIONS } = require("./macro/indicators");
@@ -597,14 +597,11 @@ function buildMenu() {
         { label: "Sector Map", click: () => setPageInFocused("map") },
         { label: "Currencies", accelerator: "CmdOrCtrl+Alt+X", click: () => setPageInFocused("fx") },
         { label: "Yield Curve", accelerator: "CmdOrCtrl+Alt+8", click: () => setPageInFocused("curve") },
-        { label: "Factor Probabilities", accelerator: "CmdOrCtrl+Alt+R", click: () => setPageInFocused("factor") },
         { label: "Warning History", accelerator: "CmdOrCtrl+Alt+W", click: () => setPageInFocused("warn") },
         { label: "Stock Screener", accelerator: "CmdOrCtrl+Alt+S", click: () => setPageInFocused("screen") },
         { label: "Company", accelerator: "CmdOrCtrl+Alt+9", click: () => setPageInFocused("company") },
-        { label: "Portfolio Monte Carlo", click: () => setPageInFocused("mc") },
         { label: "Mergers & Acquisitions", click: () => setPageInFocused("mna") },
         { label: "Sectors", click: () => setPageInFocused("sectors") },
-        { label: "Valuation lows", click: () => setPageInFocused("multiples") },
         { label: "Credit", click: () => setPageInFocused("credit") },
         { label: "Go To…", accelerator: "CmdOrCtrl+K", click: () => { showStory(null); send("cmd:open"); } },
         { type: "separator" },

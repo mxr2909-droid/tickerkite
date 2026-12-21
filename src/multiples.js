@@ -67,7 +67,7 @@ function create(ctx, opts = {}) {
   const push = () => send("multiples:update", getStatus());
   let lastPush = 0;
   const progress = (done, total) => { status.done = done; status.total = total; if (Date.now() - lastPush > 250 || done === total) { lastPush = Date.now(); push(); } };
-  const report = (level, detail) => ctx.reportHealth?.("multiples", { label: "Valuation lows (Wikipedia + Yahoo + SEC)", at: builtAt, level, detail });
+  const report = (level, detail) => ctx.reportHealth?.("multiples", { label: "Valuation history (Wikipedia + Yahoo + SEC)", at: builtAt, level, detail });
 
   // ---------- in-memory model (rebuilt when the data changes) ----------
   let version = 1, MODEL = null;
@@ -543,6 +543,7 @@ function create(ctx, opts = {}) {
 
 function register(ctx) {
   const api = create(ctx);
+  ctx.valuation = api; // the Screener reads each company's P/S percentile from it
   const { ipcMain } = ctx;
   ipcMain.handle("multiples:status", () => { api.maybeBuild(); return api.getStatus(); });
   ipcMain.handle("multiples:build", (_e, force) => { api.build(!!force); return true; });
@@ -552,7 +553,7 @@ function register(ctx) {
   ipcMain.handle("multiples:backtest", (_e, p) => api.backtest(p || {}));
   ctx.bus?.on?.("prefs:secContact", () => { if (api.getStatus().needContact) api.build(false); });
   const st = api.getStatus();
-  ctx.reportHealth?.("multiples", { label: "Valuation lows (Wikipedia + Yahoo + SEC)", at: st.builtAt, level: st.builtAt ? "ok" : "warn", detail: st.builtAt ? `${st.coverage.prices} with prices · ${st.coverage.fundamentals} with SEC fundamentals` : "not built yet (opens on first visit)" });
+  ctx.reportHealth?.("multiples", { label: "Valuation lows (Wikipedia + Yahoo + SEC)", at: st.builtAt, level: st.builtAt ? "ok" : "warn", detail: st.builtAt ? `${st.coverage.prices} with prices · ${st.coverage.fundamentals} with SEC fundamentals` : "not built yet (builds when the Screener opens)" });
 }
 
 module.exports = { register, create, WIKI_URL };

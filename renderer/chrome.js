@@ -19,31 +19,32 @@
     ["fed", "FED", "FED FUNDS PATH, MARKET-IMPLIED", 5, "↑↓ MOVE · R RELOAD · CME / FRED"],
     ["curve", "GC", "TREASURY YIELD CURVE", 8, "R RELOAD · US TREASURY"],
     ["graphs", "GP", "GRAPHS", 6, "/ ADD SERIES · ESC CANCEL TOOL"],
-    ["factor", "FAC", "FACTOR PROBABILITIES", "R", "↵ RUN · PICK A CASE AND MACRO FACTORS · LOGISTIC REGRESSION"],
-    ["warn", "WARN", "WARNING HISTORY", "W", "1–5 MONITOR · ↵ OPEN MODEL · PAST RISK WARNINGS AND WHAT FOLLOWED"],
+    ["warn", "WARN", "WARNING HISTORY", "W", "1–5 MONITOR · PAST RISK WARNINGS AND WHAT FOLLOWED"],
     ["screen", "SCRN", "STOCK SCREENER", "S", "↵ OPEN COMPANY · CLICK A COLUMN TO SORT · SEC FILINGS + YAHOO PRICES"],
     ["portfolio", "PORT", "PORTFOLIO", 7, "↑↓ MOVE · ↵ CHART · ESC DESELECT"],
     ["company", "DES", "COMPANY", 9, "1–8 / ←→ TAB · ↵ CHART · / OR ⌘K LOOK UP"],
-    ["mc", "MC", "PORTFOLIO MONTE CARLO", "O", "1–5 TIME FRAME · R RERUN · P PATHS · V VALUE / RETURN · 10,000 RUNS, YAHOO DAILY CLOSES"],
     ["mna", "MA", "MERGERS AND ACQUISITIONS", "Q", "/ SEARCH · ↑↓ MOVE · ↵ OPEN FILING · R REFRESH · SEC EDGAR FILINGS"],
     ["sectors", "SEC", "SECTOR DEEP DIVES", "N", "←→ SECTOR · 1–7 PERIOD · ↑↓ MOVE · ↵ CHART · ESC BACK · R REFRESH"],
-    ["credit", "CDS", "CREDIT", "R", "BP · WIDER = RED · ↑↓ MOVE · B CDS / BONDS · C EXPAND CHART · [ ] RANGE · R RELOAD"],
-    ["multiples", "VAL", "VALUATION LOWS: S&P 500 MULTIPLES AT THEIR 1M–MAX LOWS", "V", "B SCAN / BACKTEST · [ ] MULTIPLE · 1–6 WINDOW · T TOLERANCE · A AT LOW ONLY · ↑↓ MOVE · ↵ COMPANY · ESC BACK · R REFRESH"]
+    ["credit", "CDS", "CREDIT", "R", "BP · WIDER = RED · ↑↓ MOVE · B CDS / BONDS · C EXPAND CHART · [ ] RANGE · R RELOAD"]
   ];
   // Top-level tabs and their sub-tabs (page ids). A group with one page shows no sub-row.
   // [label, pages, code]: the top row reads "CODE Label"; the second row lists the group's pages the same way
   const GROUPS = [
     ["News", ["news", "brief"], "TOP"],
-    ["Macro", ["score", "calendar", "fed", "curve", "warn", "factor"], "ECON"],
-    ["Markets", ["markets", "map", "sectors", "credit", "fx", "mna", "graphs"], "MKT"],
-    ["Equity", ["screen", "company", "multiples", "mc"], "EQ"]
+    ["Macro", ["score", "calendar", "fed", "curve"], "ECON"],
+    ["Markets", ["markets", "sectors", "credit", "fx", "mna", "graphs"], "MKT"],
+    ["Equity", ["screen", "company"], "EQ"]
   ];
+  // Pages merged into another: no tab of their own; their parent's tab stays lit and a view switch in the second row
+  // moves between them (Scorecard | Warnings, Deep dives | Map)
+  const VIEWS = { score: [["score", "SCORECARD"], ["warn", "WARNINGS"]], sectors: [["sectors", "DEEP DIVES"], ["map", "MAP"]] };
+  const PARENT = { warn: "score", map: "sectors" };
   // Portfolio has no tab: it opens with ⌥P, ⌘K PORT or View › Portfolio
   // short page names for the second row
-  const SHORT = { news: "News", brief: "Brief", score: "Scorecard", calendar: "Calendar", fed: "Fed Path", curve: "Yield Curve", warn: "Warnings", factor: "Factors", markets: "Indices", map: "Sector Map", fx: "Currencies", mna: "M&A", sectors: "Sectors", multiples: "Valuation Lows", credit: "Credit", graphs: "Graphs", screen: "Screener", company: "Company", mc: "Monte Carlo", portfolio: "Portfolio" };
+  const SHORT = { news: "News", brief: "Brief", score: "Scorecard", calendar: "Calendar", fed: "Fed Path", curve: "Yield Curve", warn: "Warnings", markets: "Indices", map: "Sector Map", fx: "Currencies", mna: "M&A", sectors: "Sectors", credit: "Credit", graphs: "Graphs", screen: "Screener", company: "Company", portfolio: "Portfolio" };
   // one-letter shortcut per page, pressed with ⌥ (Option); mnemonic: Top, Brief, Economic scorecard, Calendar, Fed, Yield curve, Warnings, fActor, Markets, sector map (Heat), fX, Graphs, Screener, Company (Des), Portfolio, mOnte carlo, M&A (Q), sectors (N, the old fiNtech key), Valuation lows
-  const KEYS = { news: "T", brief: "B", score: "E", calendar: "C", fed: "F", curve: "Y", warn: "W", factor: "A", markets: "M", map: "H", fx: "X", graphs: "G", screen: "S", company: "D", portfolio: "P", mc: "O", mna: "Q", sectors: "N", multiples: "V", credit: "R" };
-  const groupOf = (p) => GROUPS.findIndex((g) => g[1].includes(p));
+  const KEYS = { news: "T", brief: "B", score: "E", calendar: "C", fed: "F", curve: "Y", warn: "W", markets: "M", map: "H", fx: "X", graphs: "G", screen: "S", company: "D", portfolio: "P", mna: "Q", sectors: "N", credit: "R" };
+  const groupOf = (p) => GROUPS.findIndex((g) => g[1].includes(PARENT[p] || p));
   const lastIn = {};   // group index -> last page opened in it
   const META = Object.fromEntries(PAGES.map((p) => [p[0], { code: p[1], title: p[2], digit: p[3], hint: p[4] }]));
   const C = { page: "news", pulled: {}, status: {}, title: {}, tools: {} };
@@ -160,6 +161,7 @@
     const b = e.target.closest("button[data-g]"); if (!b) return;
     const i = +b.dataset.g; window.WireApp?.setPage(lastIn[i] || GROUPS[i][1][0]);
   });
+  sub.querySelector("#phTools").addEventListener("click", (e) => { const b = e.target.closest("[data-view-page]"); if (b) window.WireApp?.setPage(b.dataset.viewPage); });
   tabsEl.addEventListener("click", (e) => { const b = e.target.closest("button[data-p]"); if (b) window.WireApp?.setPage(b.dataset.p); });
   // ⌥ + letter jumps straight to a page (by physical key, so macOS Option characters don't interfere); the pages' own plain-letter keys stay free
   document.addEventListener("keydown", (e) => {
@@ -188,10 +190,11 @@
       tabsEl.dataset.g = gi;
       tabsEl.innerHTML = pages.map((p) => `<button type="button" role="tab" data-p="${p}" aria-selected="false" title="${esc(META[p].title.charAt(0) + META[p].title.slice(1).toLowerCase())} (⌥${KEYS[p]})"><b>${META[p].code}</b> ${esc(SHORT[p] || META[p].code)}</button>`).join("");
     }
-    tabsEl.querySelectorAll("button[data-p]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.p === C.page)));
+    tabsEl.querySelectorAll("button[data-p]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.p === (PARENT[C.page] || C.page))));
     $("#phCode").textContent = m.code;
     $("#phTitle").textContent = C.title[C.page] ?? m.title;
-    const tools = C.tools[C.page] || "";
+    const views = VIEWS[PARENT[C.page] || C.page];
+    const tools = C.tools[C.page] || (views ? views.map(([p, l]) => `<button type="button" data-view-page="${p}" aria-selected="${p === C.page}">${l}</button>`).join("") : "");
     if ($("#phTools").dataset.html !== tools) { $("#phTools").innerHTML = tools; $("#phTools").dataset.html = tools; }
     $("#phStatus").textContent = C.status[C.page] || "";
     const p = C.pulled[C.page];

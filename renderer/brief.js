@@ -76,7 +76,7 @@
       </button>`).join("");
     const warn = m.list.filter((x) => x.status === "WARNING").length, watch = m.list.filter((x) => x.status === "WATCH").length;
     const head = warn ? `${warn} warning${warn > 1 ? "s" : ""}${watch ? `, ${watch} to watch` : ""}` : watch ? `${watch} to watch` : "All normal";
-    return `<section class="bf-card bf-risk"><h3>Risk monitors · <span class="${warn ? "w" : watch ? "o" : "n"}">${head}</span> <button type="button" class="bf-link" data-page="factor">Factor page ›</button></h3>
+    return `<section class="bf-card bf-risk"><h3>Risk monitors · <span class="${warn ? "w" : watch ? "o" : "n"}">${head}</span> <button type="button" class="bf-link" data-page="warn">Warnings ›</button></h3>
       <div class="bf-mons">${cards}</div>
       <p class="bf-foot">Chance each event starts within its window, from macro factors chosen by cross-validation. WARNING: 30%+ and at least twice the usual rate. WATCH: 1.5× usual, or up 8+ points in a month. History, not a guarantee. As of ${esc(m.list[0].period)}.</p></section>`;
   }
@@ -154,7 +154,7 @@
     // buttons only: #app itself carries data-page (the page being shown), so a bare [data-page] matched every click
     const pg = e.target.closest("button[data-page]"); if (pg) return window.WireApp.setPage(pg.dataset.page);
     if (e.target.closest("[data-reload]")) return load();
-    const mon = e.target.closest("[data-mon]"); if (mon) return window.WireFactor?.open(mon.dataset.mon);
+    const mon = e.target.closest("[data-mon]"); if (mon) return window.WireWarn?.open(mon.dataset.mon);
     const q = e.target.closest("[data-sym]"); if (q) window.WireApp.openInstrument(q.dataset.sym);
   };
   $("#brief").addEventListener("click", onClick);

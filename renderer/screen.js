@@ -8,7 +8,7 @@
 
   // metric, label, unit, column header, decimals
   const M = [
-    ["mcap", "Market cap", "$B", "MKT CAP", 0], ["pe", "P/E", "×", "P/E", 1], ["ps", "Price / sales", "×", "P/S", 1],
+    ["mcap", "Market cap", "$B", "MKT CAP", 0], ["pe", "P/E", "×", "P/E", 1], ["ps", "Price / sales", "×", "P/S", 1], ["psPct", "P/S vs its 5-year range", "pct", "P/S 5Y %ILE", 0],
     ["growth", "Revenue growth", "%", "REV GROWTH", 1], ["gross", "Gross margin", "%", "GROSS", 1], ["op", "Operating margin", "%", "OP MARGIN", 1],
     ["net", "Net margin", "%", "NET MARGIN", 1], ["roe", "Return on equity", "%", "ROE", 1], ["de", "Debt / equity", "×", "DEBT/EQ", 2],
     ["ret6", "6-month return", "%", "6 MO", 1], ["ret12", "12-month return", "%", "12 MO", 1], ["fromHigh", "From 52-week high", "%", "FROM HIGH", 1],
@@ -21,6 +21,7 @@
     ["Quality", [["roe", ">=", 20], ["net", ">=", 15], ["de", "<=", 0.5]]],
     ["Momentum", [["ret12", ">=", 25], ["fromHigh", ">=", -5]]],
     ["Beaten down", [["ps", "<=", 1], ["ret12", "<=", -20]]],
+    ["Near 5-year low", [["psPct", "<=", 5]]],
     ["Megacaps", [["mcap", ">=", 200]]],
     ["Insider buying", [["buyers", ">=", 2], ["insiderNet", ">=", 0]]]
   ];
@@ -36,6 +37,7 @@
     if (u === "$B") return v >= 1000 ? `${(v / 1000).toFixed(2)}T` : `${v.toFixed(d)}B`;
     if (u === "$M") return `${v < 0 ? "−" : v > 0 ? "+" : ""}$${Math.abs(v) >= 1000 ? (Math.abs(v) / 1000).toFixed(1) + "B" : Math.abs(v).toFixed(d) + "M"}`;
     if (u === "#") return String(Math.round(v));
+    if (u === "pct") return String(Math.round(v));
     return u === "%" ? `${v.toFixed(d)}%` : `${v.toFixed(d)}×`;
   };
   const cls = (m, v) => (v == null ? "" : ["ret6", "ret12", "growth", "insiderNet"].includes(m) ? (v > 0 ? "up" : v < 0 ? "dn" : "") : m === "buyers" && v >= 2 ? "up" : "");

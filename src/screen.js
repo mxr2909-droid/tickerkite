@@ -45,6 +45,16 @@ function rows(fund, prices) {
   return out;
 }
 
+/**
+ * Add psPct, where today's price/sales sits in the company's own 5-year range (0 = at its 5-year low,
+ * 100 = at its high), from the valuation-history engine (src/multiples.js, S&P 500 names only).
+ * vals: { Yahoo-style symbol (BRK-B) → pctile 0–1 }. Rows without a value keep psPct null, which fails any filter on it.
+ */
+function withLows(rows, vals) {
+  if (!vals) return rows;
+  return rows.map((r) => { const p = vals[String(r.ticker).toUpperCase().replace(/\./g, "-")]; return { ...r, psPct: p == null || !Number.isFinite(p) ? null : Math.round(p * 1000) / 10 }; });
+}
+
 /** Does a row pass every filter? filters: [{ m: metric, op: ">=" | "<=", v: number }] (missing values fail). */
 function passes(row, filters) {
   return (filters || []).every((f) => {
@@ -139,7 +149,7 @@ function register(ctx) {
     const list = saves();
     if (!list.length || !data?.rows) return;
     for (const s of list) {
-      const now = data.rows.filter((r) => passes(r, s.filters)).map((r) => r.ticker);
+      const now = rowsNow().filter((r) => passes(r, s.filters)).map((r) => r.ticker);
       const fresh = s.last ? now.filter((t) => !s.last.includes(t)) : [];
       if (s.notify && fresh.length && Notification?.isSupported?.()) {
         const n = new Notification({ title: `Screen "${s.name}": ${fresh.length} new name${fresh.length > 1 ? "s" : ""}`, body: fresh.slice(0, 8).join(", ") + (fresh.length > 8 ? "…" : ""), tk: { kind: "screen", page: "screen" } });
@@ -152,14 +162,26 @@ function register(ctx) {
     writeSaves(list);
   }
 
-  ipcMain.handle("screen:data", () => ({ ...meta(), rows: data?.rows || [] }));
+  // P/S percentile per symbol from the valuation-history engine; null until it has built once
+  function lowsNow() {
+    const v = ctx.valuation;
+    if (!v) return null;
+    try {
+      v.maybeBuild();
+      const r = v.scan({ metric: "PS", window: "5Y" });
+      return r?.rows?.length ? Object.fromEntries(r.rows.map((x) => [String(x.sym).toUpperCase(), x.pctile])) : null;
+    } catch { return null; }
+  }
+  const rowsNow = () => withLows(data?.rows || [], lowsNow());
+
+  ipcMain.handle("screen:data", () => ({ ...meta(), rows: rowsNow() }));
   ipcMain.handle("screen:rebuild", () => { build(); return true; });
   ipcMain.handle("screen:saves", () => saves());
   ipcMain.handle("screen:save", (_e, s) => {
     const name = String(s?.name || "").trim().slice(0, 60);
     if (!name) return { ok: false, error: "Give the screen a name." };
     const list = saves().filter((x) => x.name !== name);
-    const now = data?.rows ? data.rows.filter((r) => passes(r, s.filters)).map((r) => r.ticker) : null;
+    const now = data?.rows ? rowsNow().filter((r) => passes(r, s.filters)).map((r) => r.ticker) : null;
     list.push({ name, filters: (s.filters || []).slice(0, 12), sort: s.sort || null, notify: !!s.notify, last: now, fresh: [] });
     writeSaves(list);
     return { ok: true, screens: list };
@@ -171,4 +193,4 @@ function register(ctx) {
   setInterval(() => { if (!data || Date.now() - data.builtAt > DAY) build(); }, 3600e3);
 }
 
-module.exports = { register, rows, passes, priceStats, frameMap, pick };
+module.exports = { register, rows, withLows, passes, priceStats, frameMap, pick };

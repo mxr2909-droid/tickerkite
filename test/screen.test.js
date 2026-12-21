@@ -40,3 +40,11 @@ test("insider columns: buyers and net dollars; blank when the data didn't load",
   assert.deepStrictEqual(["buyers", "insiderNet"].map((k) => S.rows([{ ...f, ins: null }], px)[0][k]), [0, 0]); // no trades
   assert.deepStrictEqual(["buyers", "insiderNet"].map((k) => S.rows([{ ...f }], px)[0][k]), [null, null]); // not loaded
 });
+
+test("withLows adds the 5-year P/S percentile by symbol and leaves misses null", () => {
+  const { withLows, passes } = require("../src/screen");
+  const rows = withLows([{ ticker: "BRK.B" }, { ticker: "AAPL" }, { ticker: "ZZZ" }], { "BRK-B": 0.034, AAPL: 0.9 });
+  assert.deepEqual(rows.map((r) => r.psPct), [3.4, 90, null]);
+  assert.deepEqual(rows.filter((r) => passes(r, [{ m: "psPct", op: "<=", v: 5 }])).map((r) => r.ticker), ["BRK.B"]);
+  assert.equal(withLows([{ ticker: "A" }], null)[0].psPct, undefined); // engine not built yet: rows unchanged
+});

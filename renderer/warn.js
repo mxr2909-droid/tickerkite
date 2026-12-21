@@ -85,7 +85,6 @@
         ${all.map(({ x }) => { const r = stats(x, "realtime"), f = stats(x, "fitted"); return `<tr class="pick" data-sel="${esc(x.id)}"><td>${esc(x.short)}</td><td class="${x.status.toLowerCase()}">${pc(x.p)}</td><td>${x.realtime?.auc?.toFixed(2) ?? "—"}</td><td>${r.rate == null ? `<span class="dim">no warnings</span>` : `${pc(r.rate)} <span class="dim">(${r.hits}/${r.hits + r.misses})</span>`}</td><td class="dim">${f.rate == null ? "—" : pc(f.rate)}</td></tr>`; }).join("")}
       </tbody></table>
       <p class="wn-note">A warning starts when a monitor reaches 30% and at least twice its usual rate; a gap of one month doesn't end it. "Event followed" means the event happened within the monitor's window after at least one month of the warning.</p>
-      <button type="button" class="open" data-open="${esc(mon().id)}">OPEN ${esc(mon().short.toUpperCase())} MODEL <span>›</span></button>
     </div>`;
   }
 
@@ -93,7 +92,6 @@
     if (!W.active) return;
     const md = e.target.closest("[data-mode]"); if (md) { W.mode = md.dataset.mode; try { localStorage.setItem("wire.warn.mode", W.mode); } catch {} render(); return; }
     const t = e.target.closest("[data-sel]"); if (t) { W.sel = t.dataset.sel; try { localStorage.setItem("wire.warn.sel", W.sel); } catch {} render(); return; }
-    const o = e.target.closest("[data-open]"); if (o) window.WireFactor?.open(o.dataset.open);
   };
   $("#warn").addEventListener("click", click);
   $("#wndetail").addEventListener("click", click);
@@ -104,6 +102,9 @@
     api.page.invoke("monitors:get").then((d) => { W.data = d; render(); }).catch(() => {});
   }
 
+  // open one monitor from elsewhere (the Brief's risk card)
+  window.WireWarn = { open(id) { W.sel = id; try { localStorage.setItem("wire.warn.sel", id); } catch {} window.WireApp.setPage("warn"); render(); } };
+
   (window.WirePages ||= {}).warn = {
     show() { W.active = true; render(); },
     hide() { W.active = false; },
@@ -111,7 +112,6 @@
       if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       const list = W.data?.list || [];
       if (/^[1-9]$/.test(e.key) && !e.metaKey && list[+e.key - 1]) { W.sel = list[+e.key - 1].id; render(); }
-      else if (e.key === "Enter" && mon()) window.WireFactor?.open(mon().id);
     },
     restore() { renderDetail(); },
     detail: () => $("#wndetail")
