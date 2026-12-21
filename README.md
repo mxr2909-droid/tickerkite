@@ -45,7 +45,7 @@ Tickerkite opens in the **Terminal** theme: near-black background, blue accents,
 | **TOP** News | News (TOP · ⌥T) · Brief (BRF · ⌥B) |
 | **ECON** Macro | Scorecard (ECST · ⌥E; its second row switches to **Warnings**, ⌥W) · Calendar (ECO · ⌥C) · Fed path (FED · ⌥F) · Yield curve (GC · ⌥Y) |
 | **MKT** Markets | Indices (WEI · ⌥M) · Sectors (SEC · ⌥N; its second row switches to the **Map**, ⌥H) · Credit (CDS · ⌥R) · Currencies (FX · ⌥X) · M&A (MA · ⌥Q) · Graphs (GP · ⌥G) |
-| **EQ** Equity | Screener (SCRN · ⌥S) · Company (DES · ⌥D) |
+| **EQ** Equity | Screener (SCRN · ⌥S) · Company (DES · ⌥D) · Hedge funds (HF · ⌥U) |
 
 **Portfolio** (PORT, ⌥P) has no tab: open it with ⌥P, ⌘K PORT or View › Portfolio. Removed on 2026-12-21: Portfolio Monte Carlo, Factor probabilities and the Valuation lows page (its 5-year P/S percentile lives on as a Screener filter, below).
 
@@ -267,6 +267,16 @@ The code is `src/sectors-universe.js` (sectors, sub-sectors, add-ons, benchmarks
 
 The Valuation lows page is gone; its engine stays because Sectors and the Screener use it. It keeps a daily history of seven multiples (P/E, P/S, P/B, P/FCF, EV/Sales, EV/EBIT, EV/EBITDA) for current S&P 500 companies. Fundamentals count only from the date their SEC filing was made, using the first-reported values. The Screener's **P/S 5Y %ILE** column comes from it: where today's price/sales sits in the company's own last five years (0 = at its 5-year low, 100 = at its high). Only S&P 500 names have a value. Data: Wikipedia's List of S&P 500 companies (re-read weekly), SEC company facts and Yahoo daily prices since 2009. The code is `src/multiples.js` and `src/multiples-math.js` (tested in `test/multiples.test.js`).
 
+## Hedge funds (HF)
+
+**HF** (EQ Equity › Hedge Funds, ⌥U) follows a list of well-known funds through their quarterly **13F** filings with the SEC. Three views in the header's second row (1 / 2 / 3, V cycles):
+
+- **FUNDS:** one row per fund: long-stock value and its change from last quarter, companies held, the top 10's share, turnover (half the summed change in weights), new positions, exits and the top holding. Click a fund for its holdings (weight, value, NEW / ADD / TRIM against last quarter), what it sold out of, its options (by underlying value) and a link to the filing. **Add a fund** by name or CIK (only SEC entities that file 13F-HR are offered); REMOVE FROM LIST and RESET LIST manage the list (`hf-funds.json`).
+- **OVERLAP:** a fund × fund grid. **HOLDINGS** (M toggles) is the cosine similarity of the two long-stock books ×100 (share classes of one company count as one). **RETURNS** is the correlation of the two current books' daily returns over the past year, from each fund's 30 largest positions at today's weights. It describes the books, not the funds' reported returns. Click a square for the companies both own.
+- **CROWDED:** stocks held by two or more tracked funds: how many, combined value, average weight, and how many funds bought (new or added 0.5%+ of shares) or sold (trimmed or sold out) last quarter. Click one for who holds it.
+
+**Limits:** a 13F lists long positions in US-listed stocks and options only: no shorts, cash or non-US holdings. It arrives up to 45 days after the quarter ends. **Data:** SEC EDGAR submissions and each filing's information table (dollars; filings before 2023 in thousands, and a filer that still reports thousands is detected by its implied share prices), cached by accession since filings never change; checked twice a day. A restating amendment replaces the original's holdings and a "new holdings" amendment adds to them. CUSIPs become tickers through OpenFIGI's free mapping API (no key, 25 requests a minute, largest positions first, cached for good), with the SEC's company ticker list as the fallback by issuer name. The same list supplies display names. Prices for RETURNS are a year of Yahoo daily closes. The default list starts with 24 funds: Pershing Square, Third Point, Appaloosa, Viking, Tiger Global, Coatue, Lone Pine, Baupost, Elliott, Icahn, Duquesne, Soros, D1, Maverick, Starboard, ValueAct, Trian, Altimeter, Glenview, Whale Rock, Light Street, Dragoneer, Jana and Berkshire Hathaway. The code is `src/hf.js` (fetching, cache, IPC), `src/hf-math.js` (parsing, comparison, overlap, correlation, crowding; tested in `test/hf.test.js`) and `renderer/hf.js` + `hf.css` (page; table and pane styles shared with `credit.css`).
+
 ## RIF bridge (optional)
 
 If the RIF research app's `moat` command is installed (default `~/code/rif/.venv/bin/moat`, or set `"rifPath"` in `prefs.json`), Tickerkite links to it. **Without RIF nothing changes: no buttons, no settings, no background work.**
@@ -466,6 +476,7 @@ src/sectors-universe.js  the sectors: sub-sectors, GICS mapping, add-ons, hand-p
 src/sectors.js       sectors page: S&P 500 list, per-sector universes, Nasdaq market values, Yahoo closes, caches, data-health rows
 src/fintech-universe.js  the fintech list: companies, sub-sectors, benchmarks (edit this to change Fintech)
 src/fintech.js       old fintech exports, now backed by src/sectors.js
+src/hf.js            hedge funds: SEC 13F filings, OpenFIGI tickers, Yahoo prices, cache, IPC (math in src/hf-math.js)
 src/multiples.js     valuation history (Screener P/S percentile): S&P 500 list, SEC and Yahoo history, Nasdaq analyst data, cache, IPC
 src/multiples-math.js  multiples, window lows, price-vs-fundamentals split, backtest and t-stats
 src/breadth.js       market breadth: share rising, above 50-day average, new highs and lows, equal-weight vs cap-weight

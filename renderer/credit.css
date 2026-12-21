@@ -4,7 +4,7 @@
 #credit{container-type:inline-size}
 .cr{display:flex;flex-direction:column;min-height:100%;font-family:var(--mono);font-size:12px}
 .cr-body{flex:1;padding:0 18px 18px 18px}
-.cr .dim,#creditdetail .dim{color:var(--dim)}
+.cr .dim,:is(#creditdetail,#hfdetail) .dim{color:var(--dim)}
 .cr-bar{display:flex;align-items:center;gap:8px 14px;padding:8px 18px 0}
 .cr-bar:has(.cr-prog:empty){display:none}
 .cr-ttl{font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--fg-strong)}
@@ -41,8 +41,8 @@
 .cr-tab td.lv{font-weight:700;color:var(--fg-strong)}
 .cr-tab em{font-style:normal;font-size:9.5px;color:var(--dimmer);margin-left:5px;font-weight:400}
 .cr-na td{color:var(--dim)}
-.cr .wd,#creditdetail .wd{color:var(--down)}
-.cr .tt,#creditdetail .tt{color:var(--accent)}
+.cr .wd,:is(#creditdetail,#hfdetail) .wd{color:var(--down)}
+.cr .tt,:is(#creditdetail,#hfdetail) .tt{color:var(--accent)}
 .cr-bd{display:inline-block;font:600 8.5px var(--mono);letter-spacing:.04em;padding:0 3px;margin-left:3px;border:1px solid var(--fg);color:var(--fg);border-radius:2px;line-height:14px;vertical-align:1px;cursor:help}
 .cr-bd.bad{border-color:var(--down);color:var(--down)}
 .cr-sw{display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:0}
@@ -71,21 +71,21 @@
 .cr-read{min-height:1.4em;margin-top:4px;font-size:10.5px;color:var(--dim)}.cr-read b{color:var(--fg-strong)}
 
 /* detail pane */
-#creditdetail .cr-pane,#creditdetail .cr-pane :is(p,dd,dt,span,div){font-family:var(--mono)}
-#creditdetail .cr-pane{font-size:12px}
-#creditdetail .cr-crumb{font-size:10.5px;letter-spacing:.05em;color:var(--accent)}
-#creditdetail .cr-crumb b{font-weight:700}
-#creditdetail .cr-crumb.sep{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
-#creditdetail h1{margin:6px 0 4px;font:700 19px var(--mono);color:var(--fg-strong)}
-#creditdetail h4{margin:18px 0 6px;padding-bottom:5px;font:700 10.5px var(--mono);letter-spacing:.06em;color:var(--fg-strong);border-bottom:1px solid var(--line)}
-#creditdetail h4.top{margin-top:0}
-#creditdetail .cr-ch-h h4{border:0;padding:0}
-#creditdetail .cr-sub{margin:0 0 14px;font-size:11px;line-height:1.45;color:var(--fg)}
+:is(#creditdetail,#hfdetail) .cr-pane,:is(#creditdetail,#hfdetail) .cr-pane :is(p,dd,dt,span,div){font-family:var(--mono)}
+:is(#creditdetail,#hfdetail) .cr-pane{font-size:12px}
+:is(#creditdetail,#hfdetail) .cr-crumb{font-size:10.5px;letter-spacing:.05em;color:var(--accent)}
+:is(#creditdetail,#hfdetail) .cr-crumb b{font-weight:700}
+:is(#creditdetail,#hfdetail) .cr-crumb.sep{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+:is(#creditdetail,#hfdetail) h1{margin:6px 0 4px;font:700 19px var(--mono);color:var(--fg-strong)}
+:is(#creditdetail,#hfdetail) h4{margin:18px 0 6px;padding-bottom:5px;font:700 10.5px var(--mono);letter-spacing:.06em;color:var(--fg-strong);border-bottom:1px solid var(--line)}
+:is(#creditdetail,#hfdetail) h4.top{margin-top:0}
+:is(#creditdetail,#hfdetail) .cr-ch-h h4{border:0;padding:0}
+:is(#creditdetail,#hfdetail) .cr-sub{margin:0 0 14px;font-size:11px;line-height:1.45;color:var(--fg)}
 .cr-big{display:flex;align-items:baseline;gap:7px}
 .cr-big b{font:700 34px var(--mono);color:var(--fg-strong);letter-spacing:-.01em}
 .cr-big span{font-size:10px;font-weight:700;color:var(--fg)}
 .cr-big i{font-style:normal;font-size:12px}
-#creditdetail .cr-meta{margin:8px 0 0;font-size:10.5px;line-height:1.5;color:var(--dim)}
+:is(#creditdetail,#hfdetail) .cr-meta{margin:8px 0 0;font-size:10.5px;line-height:1.5;color:var(--dim)}
 .cr-fls .cr-bd{margin-left:2px}
 .cr-grid{display:grid;grid-template-columns:repeat(3,1fr);max-width:260px;text-align:center;margin-bottom:6px}
 .cr-grid small{display:block;font-size:9.5px;font-weight:700;color:var(--fg)}
@@ -93,6 +93,6 @@
 .cr-kv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:5px 0;margin:0;font-size:11.5px}
 .cr-kv dt{font-size:10px;font-weight:600;letter-spacing:.05em;color:var(--fg);padding-top:1px}
 .cr-kv dd{margin:0;color:var(--fg-strong)}
-#creditdetail .cr-src{margin:10px 0 0;font-size:10.5px;color:var(--dim);line-height:1.5}
+:is(#creditdetail,#hfdetail) .cr-src{margin:10px 0 0;font-size:10.5px;color:var(--dim);line-height:1.5}
 .cr-tab.sm{margin-bottom:6px}.cr-tab.sm td,.cr-tab.sm th{padding:4px 7px}
 @media (prefers-reduced-motion:reduce){.cr-spin,.cr-sk i{animation:none}}
