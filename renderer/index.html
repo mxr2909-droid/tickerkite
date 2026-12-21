@@ -21,6 +21,10 @@
 <link rel="stylesheet" href="credit.css">
 <link rel="stylesheet" href="hf.css">
 <link rel="stylesheet" href="earn.css">
+<link rel="stylesheet" href="ctry.css">
+<link rel="stylesheet" href="cmdty.css">
+<link rel="stylesheet" href="vert.css">
+<link rel="stylesheet" href="bk.css">
 <link rel="stylesheet" href="map.css">
 <link rel="stylesheet" href="warn.css">
 <link rel="stylesheet" href="screen.css">
@@ -71,6 +75,10 @@
             <button type="button" role="menuitemradio" data-p="credit" aria-selected="false">Credit<kbd>⌥R</kbd></button>
             <button type="button" role="menuitemradio" data-p="hf" aria-selected="false">Hedge funds<kbd>⌥U</kbd></button>
             <button type="button" role="menuitemradio" data-p="earn" aria-selected="false">Earnings<kbd>⌥J</kbd></button>
+            <button type="button" role="menuitemradio" data-p="ctry" aria-selected="false">Countries<kbd>⌥O</kbd></button>
+            <button type="button" role="menuitemradio" data-p="cmdty" aria-selected="false">Commodities<kbd>⌥A</kbd></button>
+            <button type="button" role="menuitemradio" data-p="vert" aria-selected="false">Verticals<kbd>⌥V</kbd></button>
+            <button type="button" role="menuitemradio" data-p="bk" aria-selected="false">Bankruptcies<kbd>⌥K</kbd></button>
             <button type="button" role="menuitemradio" data-p="curve" aria-selected="false">Yield curve<kbd>⌘⌥8</kbd></button>
             <button type="button" role="menuitemradio" data-p="fed" aria-selected="false">Fed path<kbd>⌘⌥5</kbd></button>
             <button type="button" role="menuitemradio" data-p="graphs" aria-selected="false">Graphs<kbd>⌘⌥6</kbd></button>
@@ -117,6 +125,10 @@
     <div class="list num credit-only" id="credit" aria-label="Credit"></div>
     <div class="list num hf-only" id="hf" aria-label="Hedge funds"></div>
     <div class="list num earn-only" id="earn" aria-label="Earnings"></div>
+    <div class="list num ctry-only" id="ctry" aria-label="Countries"></div>
+    <div class="list num cmdty-only" id="cmdty" aria-label="Commodities"></div>
+    <div class="list num vert-only" id="vert" aria-label="Verticals"></div>
+    <div class="list num bk-only" id="bk" aria-label="Bankruptcies"></div>
     <div class="secbar news-only">
       <div class="l"><b>Top Ranked News</b><span>|</span><em id="more">More »</em></div>
       <div class="toggle" id="mode">
@@ -154,6 +166,10 @@
   <aside class="detail credit-only" id="creditdetail" aria-label="Credit detail"></aside>
   <aside class="detail hf-only" id="hfdetail" aria-label="Hedge fund detail"></aside>
   <aside class="detail earn-only" id="earndetail" aria-label="Earnings detail"></aside>
+  <aside class="detail ctry-only" id="ctrydetail" aria-label="Country detail"></aside>
+  <aside class="detail cmdty-only" id="cmdtydetail" aria-label="Commodity detail"></aside>
+  <aside class="detail vert-only" id="vertdetail" aria-label="Vertical detail"></aside>
+  <aside class="detail bk-only" id="bkdetail" aria-label="Bankruptcy detail"></aside>
 </div>
 <script src="ui.js"></script>
 <script src="company.js"></script>
@@ -190,6 +206,10 @@
 <script src="credit.js"></script>
 <script src="hf.js"></script>
 <script src="earn.js"></script>
+<script src="ctry.js"></script>
+<script src="cmdty.js"></script>
+<script src="vert.js"></script>
+<script src="bk.js"></script>
 <script src="rif.js"></script>
 <script src="command.js"></script>
 <script src="chrome.js"></script>

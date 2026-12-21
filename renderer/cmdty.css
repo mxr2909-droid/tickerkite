@@ -1,0 +1,21 @@
+.app:not([data-page="cmdty"]) .cmdty-only{display:none!important}
+/* Tickerkite COMMODITIES page (renderer/cmdty.js): shares the Credit page's tables and pane (credit.css); this adds
+   the sortable headers, the 52-week range bar and the ratio sparklines. Colors are theme variables. */
+#cmdty{container-type:inline-size}
+.cm .cr-tab col.cm-lv{width:150px}
+.cm .cr-tab col.cm-rgc{width:96px}
+.cm .cr-tab col.cm-spw{width:120px}
+.cm .cr-tab th[data-sort]{cursor:pointer;user-select:none}
+.cm .cr-tab th[data-sort]:hover{color:var(--fg-strong)}
+.cm .cr-tab th.srt{color:var(--accent)}
+.cm .cr-tab td.lv em{margin-left:5px}
+.cm .up,#cmdtydetail .up{color:var(--up)}
+.cm .dn,#cmdtydetail .dn{color:var(--down)}
+.cm-med{margin-left:14px;font:600 10px var(--mono);letter-spacing:.05em;color:var(--dim)}
+.cm-med b{font-weight:600;color:var(--fg)}
+.cm-med b.up{color:var(--up)}.cm-med b.dn{color:var(--down)}
+.cm-rg{display:inline-block;position:relative;width:80px;height:4px;background:var(--surface-2,var(--line));vertical-align:middle}
+.cm-rg i{position:absolute;top:-3px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--accent)}
+.cm-sp{display:block;color:var(--dim)}.cm-sp.up{color:var(--up)}.cm-sp.dn{color:var(--down)}
+.cm-spc{padding-top:2px;padding-bottom:2px}
+#cmdtydetail .cm-rg{margin-left:8px;width:60px}

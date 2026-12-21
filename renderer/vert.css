@@ -1,0 +1,31 @@
+.app:not([data-page="vert"]) .vert-only{display:none!important}
+/* Tickerkite VERTICALS page (renderer/vert.js). Tables, pane and buttons come from credit.css (.cr-*); this adds the score bars,
+   decile badges, the chart line and the headline score. */
+#vert{container-type:inline-size}
+.vt .up,#vertdetail .up{color:var(--up)}
+.vt .dn,#vertdetail .dn{color:var(--down)}
+.vt-top{margin-top:16px}
+.vt-top .cr-big b{font-size:44px}
+.vt-top .cr-big i{margin-left:6px}
+.vt-sub{margin:6px 0 0;font-size:11px;color:var(--dim);max-width:70ch;line-height:1.45}
+.vt-bar{display:inline-block;width:100%;max-width:140px;height:7px;background:var(--surface-2,var(--line));vertical-align:1px;position:relative}
+.vt-bar i{position:absolute;left:0;top:0;bottom:0}
+.vt-score{font:700 14px var(--mono)}
+.vt-dec{display:inline-block;min-width:30px;text-align:center;padding:1px 5px;font:700 10px var(--mono);letter-spacing:.03em;color:#fff;border-radius:2px}
+.vt-dec.ink{color:#0b0f14}
+.cr-tab col.vt-bc{width:150px}.cr-tab col.vt-sc{width:19%}.cr-tab col.vt-vc{width:15%}.cr-tab col.vt-lc{width:120px}
+.vt-vt tbody tr[data-v],.vt-st tbody tr[data-sid]{cursor:pointer}
+.vt-vt tbody tr[data-v]:hover td,.vt-st tbody tr[data-sid]:hover td{background:var(--surface-2,var(--surface))}
+.vt-vt td.nm,.vt-st td.nm{color:var(--fg-strong)}
+.vt-sig{overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.vt-sig span{color:var(--fg)}
+.vt-vn{font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.vt-st tr.stale td{opacity:.55}
+.vt-vt td .cr-bd,.vt-st td .cr-bd{margin-left:6px}
+.vt-plain{margin:10px 0 12px;font-size:11.5px;line-height:1.5;color:var(--fg-strong)}
+.vt-why{margin:4px 0 0;font-size:11.5px;line-height:1.5;color:var(--fg)}
+.vt-line{stroke:var(--accent)}
+.vt-tagbg{fill:var(--accent)}
+.vt-med{stroke:var(--dim);stroke-width:1;stroke-dasharray:4 3;opacity:.7}
+.vt-zero{stroke:var(--fg);stroke-width:1;opacity:.5}
+.vt .cr-xl,#vertdetail .cr-xl{stroke:var(--dim);stroke-width:1}

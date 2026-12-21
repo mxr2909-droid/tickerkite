@@ -27,14 +27,18 @@
     ["sectors", "SEC", "SECTOR DEEP DIVES", "N", "←→ SECTOR · 1–7 PERIOD · ↑↓ MOVE · ↵ CHART · ESC BACK · R REFRESH"],
     ["credit", "CDS", "CREDIT", "R", "BP · WIDER = RED · ↑↓ MOVE · B CDS / BONDS · C EXPAND CHART · [ ] RANGE · R RELOAD"],
     ["hf", "HF", "HEDGE FUNDS", "U", "1 FUNDS · 2 OVERLAP · 3 CROWDED · V NEXT VIEW · M HOLDINGS / RETURNS · ↑↓ MOVE · R RELOAD"],
-    ["earn", "EARN", "EARNINGS", "J", "1 SEASON · 2 UPCOMING · CLICK A SECTOR TO FILTER, ESC CLEARS · ↑↓ MOVE · R RELOAD"]
+    ["earn", "EARN", "EARNINGS", "J", "1 SEASON · 2 UPCOMING · CLICK A SECTOR TO FILTER, ESC CLEARS · ↑↓ MOVE · R RELOAD"],
+    ["ctry", "CTRY", "COUNTRIES", "O", "1 TABLE · 2 RANKING · CLICK A HEADER TO SORT · ↑↓ MOVE · R RELOAD"],
+    ["cmdty", "CMDTY", "COMMODITIES", "A", "1 PRICES · 2 RATIOS · CLICK A HEADER TO SORT · ↑↓ MOVE · [ ] RANGE · R RELOAD"],
+    ["vert", "VERT", "VERTICALS", "V", "1 BOARD · ←→ VERTICAL · ↑↓ SIGNAL · R RELOAD"],
+    ["bk", "BK", "BANKRUPTCIES", "K", "1 FILINGS · 2 BANKS · 3 STRESS · ↑↓ MOVE · R RELOAD"]
   ];
   // Top-level tabs and their sub-tabs (page ids). A group with one page shows no sub-row.
   // [label, pages, code]: the top row reads "CODE Label"; the second row lists the group's pages the same way
   const GROUPS = [
     ["News", ["news", "brief"], "TOP"],
-    ["Macro", ["score", "calendar", "fed", "curve"], "ECON"],
-    ["Markets", ["markets", "sectors", "credit", "fx", "mna", "graphs"], "MKT"],
+    ["Macro", ["score", "vert", "calendar", "fed", "curve", "bk"], "ECON"],
+    ["Markets", ["markets", "sectors", "ctry", "cmdty", "credit", "fx", "mna", "graphs"], "MKT"],
     ["Equity", ["screen", "company", "earn", "hf"], "EQ"]
   ];
   // Pages merged into another: no tab of their own; their parent's tab stays lit and a view switch in the second row
@@ -43,9 +47,9 @@
   const PARENT = { warn: "score", map: "sectors" };
   // Portfolio has no tab: it opens with ⌥P, ⌘K PORT or View › Portfolio
   // short page names for the second row
-  const SHORT = { news: "News", brief: "Brief", score: "Scorecard", calendar: "Calendar", fed: "Fed Path", curve: "Yield Curve", warn: "Warnings", markets: "Indices", map: "Sector Map", fx: "Currencies", mna: "M&A", sectors: "Sectors", credit: "Credit", hf: "Hedge Funds", earn: "Earnings", graphs: "Graphs", screen: "Screener", company: "Company", portfolio: "Portfolio" };
+  const SHORT = { news: "News", brief: "Brief", score: "Scorecard", calendar: "Calendar", fed: "Fed Path", curve: "Yield Curve", warn: "Warnings", markets: "Indices", map: "Sector Map", fx: "Currencies", mna: "M&A", sectors: "Sectors", credit: "Credit", hf: "Hedge Funds", earn: "Earnings", ctry: "Countries", cmdty: "Commodities", vert: "Verticals", bk: "Bankruptcies", graphs: "Graphs", screen: "Screener", company: "Company", portfolio: "Portfolio" };
   // one-letter shortcut per page, pressed with ⌥ (Option); mnemonic: Top, Brief, Economic scorecard, Calendar, Fed, Yield curve, Warnings, fActor, Markets, sector map (Heat), fX, Graphs, Screener, Company (Des), Portfolio, mOnte carlo, M&A (Q), sectors (N, the old fiNtech key), Valuation lows
-  const KEYS = { news: "T", brief: "B", score: "E", calendar: "C", fed: "F", curve: "Y", warn: "W", markets: "M", map: "H", fx: "X", graphs: "G", screen: "S", company: "D", portfolio: "P", mna: "Q", sectors: "N", credit: "R", hf: "U", earn: "J" };
+  const KEYS = { news: "T", brief: "B", score: "E", calendar: "C", fed: "F", curve: "Y", warn: "W", markets: "M", map: "H", fx: "X", graphs: "G", screen: "S", company: "D", portfolio: "P", mna: "Q", sectors: "N", credit: "R", hf: "U", earn: "J", ctry: "O", cmdty: "A", vert: "V", bk: "K" };
   const groupOf = (p) => GROUPS.findIndex((g) => g[1].includes(PARENT[p] || p));
   const lastIn = {};   // group index -> last page opened in it
   const META = Object.fromEntries(PAGES.map((p) => [p[0], { code: p[1], title: p[2], digit: p[3], hint: p[4] }]));

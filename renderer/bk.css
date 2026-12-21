@@ -1,0 +1,36 @@
+.app:not([data-page="bk"]) .bk-only{display:none!important}
+/* Tickerkite BANKRUPTCIES page (renderer/bk.js). Tables, pane and buttons come from credit.css (.cr-*); this adds the
+   summary tiles, the bar charts and the stress meter. */
+#bk{container-type:inline-size}
+.bk .wd,#bkdetail .wd{color:var(--down)}
+.bk .tt,#bkdetail .tt{color:var(--accent)}
+.bk-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.bk-tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (max-width:560px){.bk-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bk-tile{padding:9px 10px;background:var(--surface);border:1px solid var(--line)}
+.bk-tile small{display:block;font:700 9.5px var(--mono);letter-spacing:.06em;color:var(--fg)}
+.bk-tile b{display:block;margin:4px 0 2px;font:700 24px var(--mono);color:var(--fg-strong)}
+.bk-tile b.wd{color:var(--down)}
+.bk-tile span{display:block;font-size:10px;color:var(--dim);line-height:1.35}
+.bk-tile span i{font-style:normal}
+.bk-ch{padding:8px 10px;background:var(--panel,var(--surface));border:1px solid var(--line)}
+.bk-bar{fill:var(--accent);opacity:.8}
+.bk-bar.part{opacity:.4}
+.bk-bar:hover{opacity:1}
+.cr-tab col.bk-d{width:78px}.cr-tab col.bk-ind{width:22%}.cr-tab col.bk-fl{width:150px}.cr-tab col.bk-city{width:22%}.cr-tab col.bk-meter{width:210px}
+.bk-fil tbody tr[data-adsh],.bk-ban tbody tr[data-cert],.bk-st tbody tr[data-id]{cursor:pointer}
+.bk-fil tbody tr[data-adsh]:hover td,.bk-ban tbody tr[data-cert]:hover td,.bk-st tbody tr[data-id]:hover td{background:var(--surface-2,var(--surface))}
+.bk-fil tbody tr.sel td,.bk-ban tbody tr.sel td,.bk-st tbody tr.sel td{background:var(--row-sel,var(--sel))}
+.bk-fil tbody tr.sel td:first-child,.bk-ban tbody tr.sel td:first-child,.bk-st tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.bk-fil td.nm,.bk-ban td.nm,.bk-st td.nm{overflow:hidden;text-overflow:ellipsis}
+.bk-fil .cr-bd,.bk-ban .cr-bd{margin-left:0;margin-right:3px}
+.bk-meter-w{display:inline-block;width:120px;height:6px;margin-right:8px;background:var(--surface-2,var(--line));vertical-align:1px;position:relative}
+.bk-meter-w i{position:absolute;left:0;top:0;bottom:0;background:var(--dim)}
+.bk-meter-w i.mid{background:var(--warn)}
+.bk-meter-w i.high,.bk-meter-w i.extreme{background:var(--down)}
+.bk-meter-w i.low{background:var(--accent);opacity:.75}
+.bk-lab{font:700 9.5px var(--mono);letter-spacing:.05em;color:var(--dim)}
+.bk-lab.high,.bk-lab.extreme{color:var(--down)}
+.bk-lab.mid{color:var(--warn)}
+.bk-lab.low{color:var(--accent)}
+.cr-big .bk-lab{margin-left:6px}

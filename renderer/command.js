@@ -11,7 +11,7 @@
     [["BRIEF", "BRF", "B"], "Brief", "brief"], [["N", "TOP", "NEWS"], "News", "news"], [["PORT", "PF"], "Portfolio", "portfolio"],
     [["SC", "ECST", "SCORE"], "Scorecards", "score"], [["ECO", "CAL"], "Calendar", "calendar"], [["WEI", "MKT", "HEAT"], "Markets heatmap", "markets"], [["MAP", "IMAP", "TREE"], "Sector map", "map"], [["FX", "CCY", "DXY"], "Currencies", "fx"],
     [["FED", "WIRP"], "Fed rate path", "fed"], [["GC", "CURVE", "YC"], "Yield curve", "curve"], [["G", "GP", "GRAPH"], "Graphs", "graphs"], [["COMPANY", "DES"], "Company", "company"], [["MA", "MNA", "DEALS"], "Mergers and acquisitions", "mna"],
-    [["SEC", "SECTORS", "SECTOR"], "Sectors", "sectors"], [["FIN", "FINTECH", "FT"], "Sectors: Fintech", "fintech"], [["CDS", "CREDIT", "SPREADS"], "Credit", "credit"], [["HF", "FUNDS", "13F"], "Hedge funds", "hf"], [["EARN", "ERN", "SEASON"], "Earnings season", "earn"],
+    [["SEC", "SECTORS", "SECTOR"], "Sectors", "sectors"], [["FIN", "FINTECH", "FT"], "Sectors: Fintech", "fintech"], [["CDS", "CREDIT", "SPREADS"], "Credit", "credit"], [["HF", "FUNDS", "13F"], "Hedge funds", "hf"], [["EARN", "ERN", "SEASON"], "Earnings season", "earn"],[["CTRY", "COUNTRY", "COUNTRIES"], "Countries", "ctry"],[["CMDTY", "COMMOD", "FUTURES"], "Commodities", "cmdty"],[["VERT", "VERTICALS", "INDUSTRY"], "Verticals", "vert"],[["BK", "BANKRUPT", "DISTRESS"], "Bankruptcies", "bk"],
     // each sector's deep dive, found by name ("energy", "semis"); app.js opens "sectors:<id>"
     ...(window.TkSectorsUniverse?.SECTORS || []).filter((s) => s.id !== "fintech").map((s) => [[], `Sectors: ${s.name}`, `sectors:${s.id}`])
   ];

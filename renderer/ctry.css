@@ -1,0 +1,29 @@
+.app:not([data-page="ctry"]) .ctry-only{display:none!important}
+/* Tickerkite COUNTRIES page (renderer/ctry.js). Tables, pane and buttons come from credit.css (.cr-*); this adds
+   sortable headers, the group summary line and the ranking bars. */
+#ctry{container-type:inline-size}
+.ct .up,#ctrydetail .up{color:var(--up)}
+.ct .dn,#ctrydetail .dn{color:var(--down)}
+.ct-sum{margin-left:10px;font:400 10.5px var(--mono);letter-spacing:0;color:var(--dim)}
+.ct-sum b{font-weight:700;color:var(--fg-strong)}.ct-sum b.up{color:var(--up)}.ct-sum b.dn{color:var(--down)}
+.ct-tab th.ct-sort{cursor:pointer;user-select:none}
+.ct-tab th.ct-sort:hover{color:var(--fg-strong)}
+.ct-tab th.ct-sort.on{color:var(--accent)}
+.ct-tab tbody tr[data-sym]{cursor:pointer}
+.ct-tab tbody tr[data-sym]:hover td{background:var(--surface-2,var(--surface))}
+.ct-tab td.lv{font-weight:700}
+.ct-tab col.c-lv{width:84px}
+@container (max-width:900px){.ct-tab col.c-lv{width:70px}.ct-sum{display:block;margin:3px 0 0}}
+/* ranking */
+.ct-rank{display:flex;flex-direction:column}
+.ct-rk{display:grid;grid-template-columns:54px 150px minmax(120px,1fr) 78px 64px;align-items:center;gap:0 8px;padding:3px 8px;cursor:pointer;font-variant-numeric:tabular-nums}
+.ct-rk:nth-child(even){background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.ct-rk:hover{background:var(--surface-2,var(--surface))}
+.ct-rk.sel{background:var(--row-sel,var(--sel));box-shadow:inset 3px 0 0 var(--accent)}
+.ct-rk .cd{color:var(--accent);font-weight:700}
+.ct-rk .nm{color:var(--fg-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-rk .n{text-align:right}
+.ct-trk{position:relative;height:10px}
+.ct-trk .ct-z{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--dim)}
+.ct-trk .ct-b{position:absolute;top:1px;bottom:1px;opacity:.8}
+.ct-trk .ct-b.up{background:var(--up)}.ct-trk .ct-b.dn{background:var(--down)}

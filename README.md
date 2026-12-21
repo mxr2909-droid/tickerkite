@@ -43,8 +43,8 @@ Tickerkite opens in the **Terminal** theme: near-black background, blue accents,
 | Tab | Pages (code · shortcut) |
 |---|---|
 | **TOP** News | News (TOP · ⌥T) · Brief (BRF · ⌥B) |
-| **ECON** Macro | Scorecard (ECST · ⌥E; its second row switches to **Warnings**, ⌥W) · Calendar (ECO · ⌥C) · Fed path (FED · ⌥F) · Yield curve (GC · ⌥Y) |
-| **MKT** Markets | Indices (WEI · ⌥M) · Sectors (SEC · ⌥N; its second row switches to the **Map**, ⌥H) · Credit (CDS · ⌥R) · Currencies (FX · ⌥X) · M&A (MA · ⌥Q) · Graphs (GP · ⌥G) |
+| **ECON** Macro | Scorecard (ECST · ⌥E; its second row switches to **Warnings**, ⌥W) · Verticals (VERT · ⌥V) · Calendar (ECO · ⌥C) · Fed path (FED · ⌥F) · Yield curve (GC · ⌥Y) · Bankruptcies (BK · ⌥K) |
+| **MKT** Markets | Indices (WEI · ⌥M) · Sectors (SEC · ⌥N; its second row switches to the **Map**, ⌥H) · Countries (CTRY · ⌥O) · Commodities (CMDTY · ⌥A) · Credit (CDS · ⌥R) · Currencies (FX · ⌥X) · M&A (MA · ⌥Q) · Graphs (GP · ⌥G) |
 | **EQ** Equity | Screener (SCRN · ⌥S) · Company (DES · ⌥D) · Earnings (EARN · ⌥J) · Hedge funds (HF · ⌥U) |
 
 **Portfolio** (PORT, ⌥P) has no tab: open it with ⌥P, ⌘K PORT or View › Portfolio. Removed on 2026-12-21: Portfolio Monte Carlo, Factor probabilities and the Valuation lows page (its 5-year P/S percentile lives on as a Screener filter, below).
@@ -267,6 +267,103 @@ The code is `src/sectors-universe.js` (sectors, sub-sectors, add-ons, benchmarks
 
 The Valuation lows page is gone; its engine stays because Sectors and the Screener use it. It keeps a daily history of seven multiples (P/E, P/S, P/B, P/FCF, EV/Sales, EV/EBIT, EV/EBITDA) for current S&P 500 companies. Fundamentals count only from the date their SEC filing was made, using the first-reported values. The Screener's **P/S 5Y %ILE** column comes from it: where today's price/sales sits in the company's own last five years (0 = at its 5-year low, 100 = at its high). Only S&P 500 names have a value. Data: Wikipedia's List of S&P 500 companies (re-read weekly), SEC company facts and Yahoo daily prices since 2009. The code is `src/multiples.js` and `src/multiples-math.js` (tested in `test/multiples.test.js`).
 
+## Countries (CTRY)
+
+Every country's stock market, shown through its US-listed country ETF and measured in US dollars. 44 countries in three groups (Developed 22, Emerging 19, Frontier 3): SPY stands for the United States, and each other country has an iShares, Global X or similar single-country fund. Open it from the **MKT** tab, with ⌘K **CTRY**.
+
+**Views** (second row, or keys `1` / `2`):
+- **TABLE** has one table per group with a summary line (median 1Y return, median distance below the high, how many are up over 1Y). Click a column header to sort (default 1Y). Columns: CODE, COUNTRY, 1D, 1M, YTD, 1Y, VS US (1Y minus SPY, in percentage points), FX 1Y (the local currency against the dollar; + means the local currency got stronger), BELOW HIGH (distance under the all-time high) and %ILE (how unusual that distance is: the share of the ETF's own weeks that were closer to a high).
+- **RANKING** is a bar chart of every country's 1Y return against the US, best first.
+
+Click a row (or use ↑ ↓) for the pane: the big 1Y number, returns over 1D to 3Y, distance from the high and its date, the currency line (rate, 1Y move, and the return in local currency), and a price chart against SPY with 1Y / 3Y / 10Y / MAX buttons and a hover readout.
+
+**Data (free, no key).** Yahoo Finance: daily closes for five years for the ETFs and each country's currency (batches of 20, refreshed at most every 15 minutes while the page is open), and each ETF's weekly history with dividends from inception (once a day). The weekly history makes returns and the all-time high **total return**; where Yahoo has no dividend data the figures are price only.
+
+**Limits.**
+- An ETF is a proxy: it holds the large and mid-size stocks of one country, not the whole market, and can differ from the local index. Fees and tracking error apply.
+- Returns are in US dollars, so they include the currency's move. Local-currency return is worked out as (1 + USD return) / (1 + currency move) − 1.
+- Some ETFs are young, so their longer windows and highs cover a short history. A window longer than the history shows a dash.
+- Pegged currencies (HKD, SAR, AED, QAT) show a near-zero FX move. The euro is shared by the euro-area countries.
+- Colombia (GXG) and Portugal (PGAL) have no US-listed single-country ETF on Yahoo any more, so they are not shown. Frontier has only the three funds still trading (Vietnam, Argentina, Kuwait).
+- Yahoo's endpoints are unofficial and can change or rate-limit without notice; the data-health light shows when the page's data is stale.
+
+**Code:** `src/ctry.js` (fetching, caches `ctry-prices.json` and `ctry-weekly.json`, `ctry:*` channels), `src/ctry-math.js` (returns, total return, drawdown and percentile, currency maths, group stats; tested in `test/ctry.test.js`), `renderer/ctry.js` and `renderer/ctry.css`.
+
+## Commodities (CMDTY)
+
+Futures prices and returns for 27 commodities in six groups: **energy** (WTI, Brent, natural gas, RBOB gasoline, heating oil / ULSD), **precious metals** (gold, silver, platinum, palladium), **industrial metals** (copper, aluminum), **grains and oilseeds** (corn, CBOT and KC wheat, soybeans, soybean meal and oil, oats, rough rice), **softs and lumber** (coffee, sugar, cotton, orange juice, lumber) and **livestock** (live and feeder cattle, lean hogs). Open it from the MKT tab, **View › Commodities** or ⌥A, or type CMDTY in ⌘K.
+
+- **PRICES** (key `1`): one table per group with the last price and its unit, 1D, 1W, 1M, YTD and 1Y changes, a 52-week range bar (the dot is the last close between the year's low and high) and the 5-year percentile (the share of the last five years' daily closes at or below the last one). Each group heading shows the group's median 1M and 1Y change. Click a column header to sort within the groups.
+- **RATIOS** (key `2`): copper/gold, gold/silver, gold/WTI, Brent minus WTI, the gasoline crack spread (RBOB × 42 gallons − WTI, $/bbl), corn/soybeans and live cattle/lean hogs, each with its 5-year percentile and a one-year sparkline.
+- **Pane**: click a row for the big price and 1D change, the change grid (1D to 3Y), 52-week high and low with their dates, 1Y and 5Y percentile, 20-day realized volatility, and a history chart with **3M / 1Y / 5Y / MAX** buttons (MAX is weekly closes back to 2000 or the contract's start).
+- **Keys**: `↑` `↓` move, `[` `]` change the chart range, `1` `2` switch views, `R` reloads.
+
+**Roll caveat.** The prices are Yahoo Finance's continuous front-month futures (`CL=F` and so on). When a contract expires the series switches to the next one, so every return, 52-week range and percentile includes the jump between contracts. The jump is small for most markets and large where the futures curve is steep (natural gas especially). Treat the numbers as a screen, not a total-return record.
+
+Data: Yahoo Finance's chart and spark endpoints through `src/data/yahoo.js`, no key. Five years of daily closes are read once a day and cached (`cmdty-daily.json` in the app's data folder); while the page is open it re-reads the last five days every 15 minutes. Prices are delayed. Cocoa is left out: Yahoo returns a single price and no history for `CC=F`.
+
+Code: `src/cmdty.js` (symbols, cache, IPC on `cmdty:*`), `src/cmdty-math.js` (changes, 52-week range, percentiles, volatility, ratios), `renderer/cmdty.js` and `renderer/cmdty.css` (page, sharing table styles with the Credit page), `test/cmdty.test.js`.
+
+## Verticals (VERT)
+
+**VERT** (page id `vert`) scores eight industry verticals on demand, from free government data on FRED (no key). Two views (1 / 2):
+
+- **BOARD:** one row per vertical: score 0-100 (red to grey to green), change against 3 months ago, and the best and worst signal. Under it, the selected vertical's signals: latest reading with its unit, the month it covers, the 1-year change, a percentile bar, a decile badge (D1-D10) and a trend arrow against 3 months ago. Signals tagged COST are ones where lower is better (wages, diesel, delinquencies, months of unsold homes, mortgage rates).
+- **SIGNALS:** every signal from every vertical in one list, strongest first.
+- **Pane:** click a signal for its chart (5Y / 10Y / MAX, NBER recessions shaded, median dashed, hover to read values), the value 3 and 12 months ago, why it matters in a sentence, a plain-English line ("87th percentile: higher than 87% of the 491 readings since 1986. That is among the best readings on record for this industry.") and a button that opens the series on FRED.
+- **Keys:** `1` / `2` views, `↑` `↓` move through signals, `←` `→` change vertical, `R` reload.
+
+**The verticals** (FRED ids; "y/y" is the change on a year earlier, "3m" the trailing three months added up first, "level" the series as it is; * marks a cost, where lower is better):
+
+| Vertical | Series |
+| --- | --- |
+| Machining & metal fabrication | IPG332S fabricated metal output (y/y), CAPUTLG332S capacity use (level), A32SNO new orders for fabricated metal (3m y/y), NEWORDER equipment orders ex aircraft (3m y/y), ADEFNO defense capital goods orders (3m y/y), ANAPNO civil aircraft orders (3m y/y), WPU107 fabricated structural metal prices (y/y), CES3100000008* durable-goods wages (y/y) |
+| Construction & MEP | TLNRESCONS nonresidential spending, PRMFGCONS factory, PRCOMCONS commercial, PRPWRCONS power (all y/y), CES2023800001 specialty trade jobs, CES6054130001 architecture and engineering jobs, PCU541330541330 engineering services prices (all y/y), CES2000000008* construction wages (y/y) |
+| Events & hospitality | RSFSDP restaurant and bar sales, USLAH leisure and hospitality jobs, CES7071000001 arts and recreation jobs, CES7072100001 accommodation jobs, CUSR0000SS62031 ticket prices, CUSR0000SEHB hotel prices, CUSR0000SETG01 airfares (all y/y), CES7000000008* leisure wages (y/y) |
+| Freight & logistics | TRUCKD11 truck tonnage, TSIFRGHT freight services index, RAILFRTCARLOADSD11 rail carloads, RAILFRTINTERMODALD11 intermodal, FRGSHPUSM649NCIS Cass shipments, CES4348400001 trucking jobs, PCU484121484121 truckload prices (all y/y), GASDESW* diesel price (level) |
+| Housing & residential | HOUST starts, PERMIT permits, HSN1F new home sales (levels), MSACSR* months of new homes for sale (level), MORTGAGE30US* 30-year mortgage rate (level), TLRESCONS residential construction spending (y/y), CSUSHPINSA Case-Shiller home prices (y/y) |
+| Healthcare services | CES6562000101 health care jobs, CES6562200001 hospital jobs, CES6562310001 nursing facility jobs, PCU622110622110 hospital prices, PCU621111621111 physician prices, PCU623110623110 nursing care prices, CUSR0000SAM2 medical care CPI, DHLCRC1Q027SBEA health care spending (all y/y) |
+| Restaurants & retail | RSFSXMV retail sales ex autos, RSFSDP restaurant and bar sales, USTRADE retail jobs, CES7072200001 restaurant jobs, CUSR0000SEFV food-away-from-home prices (all y/y), UMCSENT consumer sentiment (level), DRCCLACBS* card delinquency (level), CES4200000008* retail wages (y/y) |
+| Energy & oilfield | IPG211S oil and gas output (y/y), CAPUTLG211S capacity use (level), CES1021100001 oil and gas extraction jobs, CES1021300001 oilfield support jobs, USMINE mining jobs (all y/y), MCOILWTICO WTI price and MHHNGSP Henry Hub gas price (levels) |
+
+**Scoring.** Each series is transformed as above, then its latest value is ranked against its own history since 1985 (the percentile is the share of past readings at or below it, ties counting half). For a COST series the percentile is flipped, so 100 is always the best reading on record for the industry and 0 the worst. The decile is the percentile in tenths (D10 = top tenth). A vertical's score is the mean of its signals' percentiles and the overall score is the mean of the eight vertical scores. The 3-month change compares today's percentile with the percentile of the value 3 months earlier on the same history. Series keep their own frequency (weekly, monthly, quarterly); "3 months" and "12 months" count observations (13 and 52 for weekly series). A series with no update in twice its normal gap plus a publication allowance (30 days for weekly series, 75 for monthly and quarterly) is tagged STALE and left out of the score.
+
+**Data.** FRED's CSV export (`fredgraph.csv?id=ID&cosd=1985-01-01`), one series at a time about 400 ms apart. FRED answers some requests with a 403 that goes away on retry, so each series is tried up to four times and falls back to FRED's data-table page on a 403 (that page lists only the oldest 1,000 rows, so a long series that comes back stopped years ago is retried instead). The raw series are cached in `vert-series.json` in the app's data folder and refreshed once a day or with `R`; a series that fails keeps its cached copy. The first visit takes about a minute and a half. Footer source: FRED, U.S. Census, BLS, Federal Reserve and others.
+
+**Limits.** These are government series with a lag (most arrive 4-8 weeks after the month they cover) and today's revised data, so past percentiles are not what the page would have shown then. There is no existing-home sales series (the NAR data left FRED), no oil rig count, no U.S. crude production series that FRED serves, and no data-center or office construction series; power and commercial construction stand in. Cass and the freight index cover a shorter history (2000 and 2016), so their percentiles rest on fewer cycles. Quarterly series (card delinquency, health care spending) move slowly. Percentiles say how unusual a reading is, not where it goes next, and a vertical's score is an average of equally weighted signals, not a forecast.
+
+**Code.** `src/vert.js` (fetching, cache, IPC on `vert:*`), `src/vert-math.js` (parsing, transforms, percentile, decile, staleness, roll-up; tested in `test/vert.test.js`), `src/vert-catalog.js` (the verticals and series) and `renderer/vert.js` + `vert.css` (page; table and pane styles shared with `credit.css`).
+
+## Bankruptcies (BK)
+
+Corporate distress from free public sources, on one page with three views (second row of the header, keys `1` `2` `3`): **FILINGS**, **BANKS** and **STRESS**. `↑` `↓` move through the rows, `R` reloads. Click a row and the right-hand pane shows its details.
+
+- **FILINGS** counts SEC 8-K filings that report Item 1.03 (Bankruptcy or Receivership). Tiles show the last 30, 90 and 365 days against the same window a year earlier; a bar chart shows companies filing per month for five years; the table lists the last 12 months with company, ticker, state, industry and the other items in the same 8-K (debt acceleration 2.04, officer changes 5.02, delisting notice 3.01). The pane links to the filing on sec.gov.
+- **BANKS** shows FDIC bank failures this year and last, a bar chart of failures per year since 2000, and the latest 25 failures with city, state and acquirer.
+- **STRESS** ranks eight FRED gauges against their own history: delinquency rates on business, commercial real estate, credit card and consumer loans, the business loan charge-off rate, the share of banks tightening business lending standards, and the high-yield and CCC bond spreads. Each row has a stress meter (percentile, higher means more stress); the pane charts the history over 5Y, 10Y or MAX with NBER recessions shaded.
+
+### Data
+
+| Part | Source | Refresh |
+|---|---|---|
+| Bankruptcy filings | SEC EDGAR full-text search (`efts.sec.gov`), 8-K filings matching "Item 1.03" | recent months every 6 hours; months older than three weeks are final and cached for good |
+| Industry | SEC submissions JSON (`data.sec.gov`), one request per SIC code | cached for good |
+| Bank failures | FDIC failed bank list (`fdic.gov/bank-failures/download-data.csv`) | every 6 hours |
+| Credit gauges | FRED CSV export, with the data-table page as a fallback when FRED answers 403 | daily |
+
+Free sources, no API keys. SEC asks for a contact address: set it under Settings and it goes in the User-Agent of SEC requests, which are paced about 140 ms apart.
+
+### Limits
+
+- Only SEC-registered companies, mostly public ones, are counted. Most US bankruptcies are private companies; those need court records (PACER), which are not free.
+- EDGAR's search matches the phrase "Item 1.03" in filings that do not report a bankruptcy, so its own totals overcount. Each hit's item list is checked and the page counts the filings that list 1.03, one per company per 30 days. EDGAR's index can miss filings, so treat counts as a floor.
+- Bank loan gauges are quarterly and lag by months. FRED carries only about three years of the ICE BofA bond spreads, so their percentile is against that window.
+- A chapter 11 filing is often a restructuring: the company keeps operating.
+
+### Code
+
+`src/bk.js` (fetching, caches, IPC), `src/bk-math.js` (parsing, 30-day de-duplication, window counts, FDIC CSV, gauge statistics), `renderer/bk.js`, `renderer/bk.css`, `test/bk.test.js`.
+
 ## Earnings (EARN)
 
 **EARN** (EQ Equity › Earnings, ⌥J; ⌘K EARN or SEASON) has two views (1 / 2):
@@ -486,6 +583,10 @@ src/sectors-universe.js  the sectors: sub-sectors, GICS mapping, add-ons, hand-p
 src/sectors.js       sectors page: S&P 500 list, per-sector universes, Nasdaq market values, Yahoo closes, caches, data-health rows
 src/fintech-universe.js  the fintech list: companies, sub-sectors, benchmarks (edit this to change Fintech)
 src/fintech.js       old fintech exports, now backed by src/sectors.js
+src/ctry.js          countries: country ETFs and currencies from Yahoo (math in src/ctry-math.js)
+src/cmdty.js         commodities: Yahoo front-month futures, ratios (math in src/cmdty-math.js)
+src/vert.js          verticals: FRED demand scorecards (series in src/vert-catalog.js, math in src/vert-math.js)
+src/bk.js            bankruptcies: SEC 8-K Item 1.03, FDIC failures, FRED stress gauges (math in src/bk-math.js)
 src/earn.js          earnings season and coming reports: Nasdaq calendar, options and surprises, Yahoo prices (math in src/earn-math.js)
 src/hf.js            hedge funds: SEC 13F filings, OpenFIGI tickers, Yahoo prices, cache, IPC (math in src/hf-math.js)
 src/multiples.js     valuation history (Screener P/S percentile): S&P 500 list, SEC and Yahoo history, Nasdaq analyst data, cache, IPC
