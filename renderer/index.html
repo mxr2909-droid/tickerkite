@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="mnaalerts.css">
 <link rel="stylesheet" href="sectors.css">
 <link rel="stylesheet" href="multiples.css">
+<link rel="stylesheet" href="credit.css">
 <link rel="stylesheet" href="map.css">
 <link rel="stylesheet" href="factor.css">
 <link rel="stylesheet" href="warn.css">
@@ -69,6 +70,7 @@
             <button type="button" role="menuitemradio" data-p="mna" aria-selected="false">M&amp;A<kbd>⌥Q</kbd></button>
             <button type="button" role="menuitemradio" data-p="sectors" aria-selected="false">Sectors<kbd>⌥N</kbd></button>
             <button type="button" role="menuitemradio" data-p="multiples" aria-selected="false">Valuation lows<kbd>⌥V</kbd></button>
+            <button type="button" role="menuitemradio" data-p="credit" aria-selected="false">Credit<kbd>⌥R</kbd></button>
             <button type="button" role="menuitemradio" data-p="curve" aria-selected="false">Yield curve<kbd>⌘⌥8</kbd></button>
             <button type="button" role="menuitemradio" data-p="fed" aria-selected="false">Fed path<kbd>⌘⌥5</kbd></button>
             <button type="button" role="menuitemradio" data-p="graphs" aria-selected="false">Graphs<kbd>⌘⌥6</kbd></button>
@@ -117,6 +119,7 @@
     <div class="list num mna-only" id="mna" aria-label="Mergers and acquisitions"></div>
     <div class="list num sectors-only" id="sectors" aria-label="Sectors"></div>
     <div class="list num multiples-only" id="multiples" aria-label="Valuation lows"></div>
+    <div class="list num credit-only" id="credit" aria-label="Credit"></div>
     <div class="secbar news-only">
       <div class="l"><b>Top Ranked News</b><span>|</span><em id="more">More »</em></div>
       <div class="toggle" id="mode">
@@ -154,6 +157,7 @@
   <aside class="detail mna-only" id="mnadetail" aria-label="Mergers and acquisitions detail"></aside>
   <aside class="detail sectors-only" id="sectorsdetail" aria-label="Sector detail"></aside>
   <aside class="detail multiples-only" id="multiplesdetail" aria-label="Valuation lows detail"></aside>
+  <aside class="detail credit-only" id="creditdetail" aria-label="Credit detail"></aside>
 </div>
 <script src="ui.js"></script>
 <script src="company.js"></script>
@@ -191,6 +195,7 @@
 <script src="sectors.js"></script>
 <script src="multiplescharts.js"></script>
 <script src="multiples.js"></script>
+<script src="credit.js"></script>
 <script src="rif.js"></script>
 <script src="command.js"></script>
 <script src="chrome.js"></script>

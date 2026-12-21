@@ -27,6 +27,7 @@
     ["mc", "MC", "PORTFOLIO MONTE CARLO", "O", "1–5 TIME FRAME · R RERUN · P PATHS · V VALUE / RETURN · 10,000 RUNS, YAHOO DAILY CLOSES"],
     ["mna", "MA", "MERGERS AND ACQUISITIONS", "Q", "/ SEARCH · ↑↓ MOVE · ↵ OPEN FILING · R REFRESH · SEC EDGAR FILINGS"],
     ["sectors", "SEC", "SECTOR DEEP DIVES", "N", "←→ SECTOR · 1–7 PERIOD · ↑↓ MOVE · ↵ CHART · ESC BACK · R REFRESH"],
+    ["credit", "CDS", "CREDIT: 5-YEAR CDS AND CORPORATE BOND SPREADS", "R", "↑↓ MOVE · 1/2 VIEW · C CHART FULL WIDTH · R RELOAD · DTCC PUBLIC SWAP DATA · ICE BOFA VIA FRED"],
     ["multiples", "VAL", "VALUATION LOWS: S&P 500 MULTIPLES AT THEIR 1M–MAX LOWS", "V", "B SCAN / BACKTEST · [ ] MULTIPLE · 1–6 WINDOW · T TOLERANCE · A AT LOW ONLY · ↑↓ MOVE · ↵ COMPANY · ESC BACK · R REFRESH"]
   ];
   // Top-level tabs and their sub-tabs (page ids). A group with one page shows no sub-row.
@@ -36,12 +37,13 @@
     ["MARKETS", ["markets", "map", "fx", "mna"]],
     ["SECTORS", ["sectors"]],
     ["VALUATION", ["multiples"]],
+    ["CREDIT", ["credit"]],
     ["GRAPHS", ["graphs"]],
     ["EQUITY", ["screen", "company", "mc"]],
     ["PORTFOLIO", ["portfolio"]]
   ];
   // one-letter shortcut per page, pressed with ⌥ (Option); mnemonic: Top, Brief, Economic scorecard, Calendar, Fed, Yield curve, Warnings, fActor, Markets, sector map (Heat), fX, Graphs, Screener, Company (Des), Portfolio, mOnte carlo, M&A (Q), sectors (N, the old fiNtech key), Valuation lows
-  const KEYS = { news: "T", brief: "B", score: "E", calendar: "C", fed: "F", curve: "Y", warn: "W", factor: "A", markets: "M", map: "H", fx: "X", graphs: "G", screen: "S", company: "D", portfolio: "P", mc: "O", mna: "Q", sectors: "N", multiples: "V" };
+  const KEYS = { news: "T", brief: "B", score: "E", calendar: "C", fed: "F", curve: "Y", warn: "W", factor: "A", markets: "M", map: "H", fx: "X", graphs: "G", screen: "S", company: "D", portfolio: "P", mc: "O", mna: "Q", sectors: "N", multiples: "V", credit: "R" };
   const groupOf = (p) => GROUPS.findIndex((g) => g[1].includes(p));
   const lastIn = {};   // group index -> last page opened in it
   const META = Object.fromEntries(PAGES.map((p) => [p[0], { code: p[1], title: p[2], digit: p[3], hint: p[4] }]));
