@@ -18,7 +18,7 @@ const PAGE_MODULES = {
   calendar: require("./calendar"), markets: require("./markets"), 
   fed: require("./fed"), graphs: require("./graphs"), recession: require("./recession"),
   board: require("./board"), releases: require("./releases"), portfolio: require("./portfolio"), brief: require("./brief"),
-  mna: require("./mna"), companypage: require("./companypage"), curve: require("./curve"), fx: require("./fx"), sectormap: require("./sectormap"), command: require("./command"), factor: require("./factor"), monitors: require("./monitors"), screen: require("./screen"), sectors: require("./sectors"), multiples: require("./multiples"), credit: require("./credit"), hf: require("./hf"), rif: require("./rif")
+  mna: require("./mna"), companypage: require("./companypage"), curve: require("./curve"), fx: require("./fx"), sectormap: require("./sectormap"), command: require("./command"), factor: require("./factor"), monitors: require("./monitors"), screen: require("./screen"), sectors: require("./sectors"), multiples: require("./multiples"), credit: require("./credit"), hf: require("./hf"), earn: require("./earn"), rif: require("./rif")
 };
 const bus = new EventEmitter(); // "news" | "quotes" | "scores" after each refresh, for page modules
 const { INDICATORS, SECTIONS, RECESSIONS } = require("./macro/indicators");
@@ -604,6 +604,7 @@ function buildMenu() {
         { label: "Sectors", click: () => setPageInFocused("sectors") },
         { label: "Credit", click: () => setPageInFocused("credit") },
         { label: "Hedge Funds", click: () => setPageInFocused("hf") },
+        { label: "Earnings Season", click: () => setPageInFocused("earn") },
         { label: "Go To…", accelerator: "CmdOrCtrl+K", click: () => { showStory(null); send("cmd:open"); } },
         { type: "separator" },
         { label: "Show Main Window", accelerator: "CmdOrCtrl+1", click: () => showStory(null) },

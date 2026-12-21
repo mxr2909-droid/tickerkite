@@ -45,7 +45,7 @@ Tickerkite opens in the **Terminal** theme: near-black background, blue accents,
 | **TOP** News | News (TOP · ⌥T) · Brief (BRF · ⌥B) |
 | **ECON** Macro | Scorecard (ECST · ⌥E; its second row switches to **Warnings**, ⌥W) · Calendar (ECO · ⌥C) · Fed path (FED · ⌥F) · Yield curve (GC · ⌥Y) |
 | **MKT** Markets | Indices (WEI · ⌥M) · Sectors (SEC · ⌥N; its second row switches to the **Map**, ⌥H) · Credit (CDS · ⌥R) · Currencies (FX · ⌥X) · M&A (MA · ⌥Q) · Graphs (GP · ⌥G) |
-| **EQ** Equity | Screener (SCRN · ⌥S) · Company (DES · ⌥D) · Hedge funds (HF · ⌥U) |
+| **EQ** Equity | Screener (SCRN · ⌥S) · Company (DES · ⌥D) · Earnings (EARN · ⌥J) · Hedge funds (HF · ⌥U) |
 
 **Portfolio** (PORT, ⌥P) has no tab: open it with ⌥P, ⌘K PORT or View › Portfolio. Removed on 2026-12-21: Portfolio Monte Carlo, Factor probabilities and the Valuation lows page (its 5-year P/S percentile lives on as a Screener filter, below).
 
@@ -267,6 +267,16 @@ The code is `src/sectors-universe.js` (sectors, sub-sectors, add-ons, benchmarks
 
 The Valuation lows page is gone; its engine stays because Sectors and the Screener use it. It keeps a daily history of seven multiples (P/E, P/S, P/B, P/FCF, EV/Sales, EV/EBIT, EV/EBITDA) for current S&P 500 companies. Fundamentals count only from the date their SEC filing was made, using the first-reported values. The Screener's **P/S 5Y %ILE** column comes from it: where today's price/sales sits in the company's own last five years (0 = at its 5-year low, 100 = at its high). Only S&P 500 names have a value. Data: Wikipedia's List of S&P 500 companies (re-read weekly), SEC company facts and Yahoo daily prices since 2009. The code is `src/multiples.js` and `src/multiples-math.js` (tested in `test/multiples.test.js`).
 
+## Earnings (EARN)
+
+**EARN** (EQ Equity › Earnings, ⌥J; ⌘K EARN or SEASON) has two views (1 / 2):
+
+- **SEASON:** the S&P 500's current reporting season, from a week after the quarter ends to 13 weeks later (the previous season while fewer than 25 have reported). Tiles: reported, beat rate (beat / in line / missed at the cent), median EPS surprise, the average stock move after a beat and after a miss, and the typical move size. **By sector** (click one to filter the list, Esc clears) and the **latest reports** with EPS, consensus, surprise and the stock's reaction.
+- **UPCOMING:** the next three weeks' reports from the S&P 500, any company over $20B and your watchlist, by day: before the open (BMO) or after the close (AMC), consensus EPS, a year earlier, analysts, the **implied move** (the at-the-money straddle on the first expiry after the report, divided by the price; marked * and dimmed when that expiry is over a week later) and the **typical move** (average size over the last four reports). Implied moves well above the typical one are brighter.
+- **Pane:** the company's next report or this season's result, and its last four reports with surprises and moves.
+
+**Moves** are close to close: before the open, the report day against the day before; after the close, the next day against the report day; time not given (common in Nasdaq's data), the day after against the day before. **Data:** Nasdaq's earnings calendar (one request per weekday; past days cached for good, recent and coming ones every 3 hours), Nasdaq's option chain and earnings-surprise table, Yahoo daily closes, and the S&P 500 list shared with Sectors. Nasdaq calls try Node's fetch first and Electron's network stack second, because Nasdaq's bot filter sometimes resets one and not the other. The code is `src/earn.js`, `src/earn-math.js` (tested in `test/earn.test.js`) and `renderer/earn.js` + `earn.css`.
+
 ## Hedge funds (HF)
 
 **HF** (EQ Equity › Hedge Funds, ⌥U) follows a list of well-known funds through their quarterly **13F** filings with the SEC. Three views in the header's second row (1 / 2 / 3, V cycles):
@@ -476,6 +486,7 @@ src/sectors-universe.js  the sectors: sub-sectors, GICS mapping, add-ons, hand-p
 src/sectors.js       sectors page: S&P 500 list, per-sector universes, Nasdaq market values, Yahoo closes, caches, data-health rows
 src/fintech-universe.js  the fintech list: companies, sub-sectors, benchmarks (edit this to change Fintech)
 src/fintech.js       old fintech exports, now backed by src/sectors.js
+src/earn.js          earnings season and coming reports: Nasdaq calendar, options and surprises, Yahoo prices (math in src/earn-math.js)
 src/hf.js            hedge funds: SEC 13F filings, OpenFIGI tickers, Yahoo prices, cache, IPC (math in src/hf-math.js)
 src/multiples.js     valuation history (Screener P/S percentile): S&P 500 list, SEC and Yahoo history, Nasdaq analyst data, cache, IPC
 src/multiples-math.js  multiples, window lows, price-vs-fundamentals split, backtest and t-stats
