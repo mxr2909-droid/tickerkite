@@ -22,7 +22,7 @@ test("a report never overwrites an earlier one", () => {
 test("html: text is escaped, number columns right-aligned, left-out rows counted", () => {
   const h = R.html(rep, day);
   assert.match(h, /<h1>M&amp;A \/ Indices<\/h1><span>December 5, 2026<\/span>/);
-  assert.match(h, /<td>Tech &lt;b&gt;<\/td><td class="n">\+1\.2%<\/td>/);
+  assert.match(h, /<td class="k">Tech &lt;b&gt;<\/td><td class="n">\+1\.2%<\/td>/);
   assert.match(h, /3 more rows in the app/);
   assert.match(h, /Delayed &amp; free/);
 });
@@ -48,4 +48,18 @@ test("several pages: contents first, one sheet each, wide ones sideways, empty o
   assert.equal(h.match(/<article/g).length, 3);
   assert.equal(h.match(/<article class="wide">/g).length, 1);
   assert.match(h, /In this report[\s\S]*Overlap[\s\S]*no data yet: Graphs/);
+});
+
+test("text: paragraphs and bullets, escaped", () => {
+  assert.equal(R.prose("Hello <b>\n- one\n- two\n\nBye"), "<p>Hello &lt;b&gt;</p><ul><li>one</li><li>two</li></ul><p>Bye</p>");
+});
+
+test("text runs on into what follows; charts share a sheet; pages start a new one", () => {
+  const t = { kind: "text", blocks: [] }, c = { kind: "chart", blocks: [] }, p = { kind: "", blocks: [] }, w = { blocks: [{ type: "table", rows: [Array(12).fill("1")] }] };
+  assert.deepEqual([R.flows(undefined, t), R.flows(t, p), R.flows(c, c), R.flows(p, t), R.flows(c, p), R.flows(t, w)], [false, true, true, false, false, false]);
+});
+
+test("pictures and color keys are checked before they reach the page", () => {
+  const b = R.sanitize({ title: "x", blocks: [{ type: "image", src: "https://x/y.png" }, { type: "image", src: "data:image/png;base64,AA==" }, { type: "legend", items: [["red;x", "bad"], ["rgba(1,2,3,1)", "ok"]] }] }).blocks;
+  assert.deepEqual(b.map((x) => x.type), ["image", "legend"]); assert.deepEqual(b[1].items, [["rgba(1,2,3,1)", "ok"]]);
 });

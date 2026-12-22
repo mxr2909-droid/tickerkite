@@ -6,7 +6,7 @@
 (() => {
   const api = window.wire;
   const MAX_ROWS = 200;
-  const SKIP = "svg,canvas,select,input,textarea,.skw,.cr-sk,.rng,.fodds>i,[hidden],[aria-hidden=true],.sc2-x,.cr-btn,.bf-link,.sk,.tip,h3 .tog,.co-linkb[data-tab],[data-peerdel]";
+  const SKIP = "svg,canvas,select,input,textarea,.skw,.cr-sk,.rng,.fodds>i,[hidden],[aria-hidden=true],.sc2-x,.cr-btn,.bf-link,.sk,.tip,h3 .tog,.co-linkb[data-tab],[data-peerdel],.isec .flegend";
   const kids = (e) => [...e.children];
 
   /** Visible words of an element, with a space between its parts. */
@@ -46,12 +46,12 @@
   ];
   // small stat boxes: label, value, note
   const TILES = ".ft-tile,.mna-tile,.er-tile,.wn-tiles > div,.ftile,.co-stats > div,.yc-sp,.fx-mc";
-  const HEADS = "h1,h2,h3,h4,.isec,.wn-sec,.co-sec,.subhead,.ssec,.ft-ch > b";
-  const NOTES = ".cr-note,.wn-note,.sc2-note,.yc-src,.fsrc,.fcap,.co-note,.ft-note,.bf-reg,.fx-read,.pf-note,.wn-head > p,.yc-head p,.ft-ttl p,.sc-lbl,.sc-sub";
-  const CHARTS = { graphs: "svg", curve: ".yc-card svg" }; // pages that are mostly a chart keep it
+  const HEADS = "h1,h2,h3,h4,.isec,.wn-sec,.co-sec,.subhead,.ssec,.ft-ch > b,.mac-h > b,.yc-ct > b";
+  const NOTES = ".cr-note,.wn-note,.sc2-note,.yc-src,.fsrc,.fcap,.co-note,.ft-note,.bf-reg,.fx-read,.pf-note,.wn-head > p,.yc-head p,.ft-ttl p,.sc-lbl,.sc-sub,.co-cx";
 
   const period = () => t(document.querySelector(`.${window.WireApp.page()}-only .mperiods [aria-pressed=true]`)) || "RETURN";
-  const heading = (e) => (e.matches(".ssec") ? `${q(e, ".sn")}${q(e, ".ss") ? ` · score ${q(e, ".ss")}` : ""}` : t(e));
+  const noButtons = (e) => { if (!e.querySelector("button,.flegend")) return e; const c = e.cloneNode(true); c.querySelectorAll("button,.flegend").forEach((x) => x.remove()); return c; };
+  const heading = (e) => (e.matches(".ssec") ? `${q(e, ".sn")}${q(e, ".ss") ? ` · score ${q(e, ".ss")}` : ""}` : t(noButtons(e)));
   /** Notes minus the sentences about clicking and keys, which mean nothing on paper. */
   const noHints = (s) => s.split(/(?<=[.!?]) (?=[A-Z↑])/).filter((x) => !/^(Click|Keys:|Press|12 months ago)\b|↑↓|\bclick (one|a|to)\b/i.test(x)).join(" ");
   const visible = (e) => !!(e.offsetParent || e.getClientRects().length);
@@ -75,41 +75,86 @@
     return { type: "table", title, head: head ? keep.map((i) => head[i] || "") : null, rows: body, num, more: total - body.length };
   }
 
-  /** Copy a chart with its on-screen styles written in, light ink turned dark so it reads on white paper. */
-  function chart(svg) {
-    const ink = (c) => {
-      const m = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/.exec(c); if (!m) return c;
-      const [r, g, b] = [+m[1], +m[2], +m[3]], hi = Math.max(r, g, b), lo = Math.min(r, g, b), a = m[4] ?? 1;
-      if (hi - lo > 45) return `rgba(${[r, g, b].map((x) => Math.round(x * 0.8)).join(",")},${a})`;
-      const v = hi > 190 ? 0 : hi > 90 ? 90 : 215; return `rgba(${v},${v},${v},${a})`;
-    };
-    const dark = (c) => { const m = c.match(/\d+/g); return !!m && Math.max(+m[0], +m[1], +m[2]) < 60; }; // panel backgrounds
-    const copy = svg.cloneNode(true), from = [svg, ...svg.querySelectorAll("*")], to = [copy, ...copy.querySelectorAll("*")], box = svg.getBoundingClientRect();
+  // light ink turned dark so a chart drawn for a black screen reads on white paper
+  function ink(c) {
+    const m = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/.exec(c); if (!m) return c;
+    const [r, g, b] = [+m[1], +m[2], +m[3]], hi = Math.max(r, g, b), lo = Math.min(r, g, b), a = m[4] ?? 1;
+    if (hi - lo > 45) return `rgba(${[r, g, b].map((x) => Math.round(x * 0.8)).join(",")},${a})`;
+    const v = hi > 190 ? 0 : hi > 90 ? 90 : 215; return `rgba(${v},${v},${v},${a})`;
+  }
+  const dark = (c) => { const m = c.match(/\d+/g); return !!m && Math.max(+m[0], +m[1], +m[2]) < 60; }; // panel backgrounds
+  const big = (e) => { const b = e.getBoundingClientRect(); return b.width > 240 && b.height > 100; };
+  const mix = (c, a) => { const m = c.match(/[\d.]+/g); return m ? `rgb(${m.slice(0, 3).map((x) => Math.round(+x * a + 255 * (1 - a))).join(",")})` : c; }; // a = how much of the color stays
+  /** Box colors: panel backgrounds go, pale tiles keep their color, breadth's dark bands are lightened. */
+  function boxInk(e, c) {
+    if (e.matches(".br-col")) return mix(c, 0.45);
+    if (dark(c)) return "none";
+    const m = c.match(/\d+/g).map(Number), hi = Math.max(m[0], m[1], m[2]), lo = Math.min(m[0], m[1], m[2]);
+    return hi > 190 && hi - lo <= 45 && !/, 0?\.\d+\)$/.test(c) ? (lo > 235 ? "rgb(235,235,235)" : c) : ink(c);
+  }
+  let uid = 0;
+  /** Is this label drawn on a colored box (which keeps its color, so the label does too)? */
+  function coloredUnder(e) {
+    const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+    for (let p = e.previousElementSibling; p; p = p.previousElementSibling) {
+      if (p.tagName !== "rect") continue;
+      const r = p.getBoundingClientRect(), s = getComputedStyle(p);
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return s.fill !== "none" && !dark(s.fill) && +s.fillOpacity > 0.5 && +s.opacity > 0.5;
+    }
+    return false;
+  }
+  /** Copy a chart with its on-screen styles written in. `wide` = width of the column it sits in. */
+  function chart(svg, wide, title = "") {
+    const copy = svg.cloneNode(true), from = [svg, ...svg.querySelectorAll("*")], to = [copy, ...copy.querySelectorAll("*")], box = svg.getBoundingClientRect(), key = `c${++uid}-`;
+    const refs = /url\(#/.test(svg.outerHTML);
     from.forEach((e, i) => {
-      const s = getComputedStyle(e), o = to[i];
-      if (s.display === "none" || s.visibility === "hidden") { o.setAttribute("display", "none"); return; }
-      for (const a of [...o.attributes]) if (/^(on|class$|style$|data-|id$)/.test(a.name)) o.removeAttribute(a.name);
-      if (i && e.tagName !== "g") { if (s.fill !== "none") o.setAttribute("fill", e.tagName === "rect" && dark(s.fill) ? "none" : ink(s.fill)); if (s.stroke !== "none") o.setAttribute("stroke", ink(s.stroke)); }
+      const o = to[i], inDefs = !!e.closest("defs,clipPath,linearGradient,mask,pattern"), s = getComputedStyle(e);
+      if (!inDefs && (s.display === "none" || s.visibility === "hidden")) { o.setAttribute("display", "none"); return; }
+      for (const a of [...o.attributes]) {
+        if (a.name === "id") { if (refs) o.setAttribute("id", key + a.value); else o.removeAttribute("id"); }
+        else if (/^(on|class$|style$|data-|tabindex$)/.test(a.name)) o.removeAttribute(a.name);
+        else if (/url\(#/.test(a.value)) o.setAttribute(a.name, a.value.replace(/url\(#/g, `url(#${key}`));
+      }
+      if (e.tagName === "stop") { o.setAttribute("stop-color", ink(s.stopColor)); o.setAttribute("stop-opacity", s.stopOpacity); }
+      if (i && !inDefs && e.tagName !== "g") {
+        const url = (v) => /url\(/.test(v), onFill = e.tagName === "text" && coloredUnder(e);
+        if (s.fill === "none") o.setAttribute("fill", "none"); else if (!url(s.fill)) o.setAttribute("fill", e.tagName === "rect" ? boxInk(e, s.fill) : onFill ? s.fill : ink(s.fill));
+        if (s.stroke === "none") o.removeAttribute("stroke"); else if (!url(s.stroke)) o.setAttribute("stroke", dark(s.stroke) && e.tagName !== "line" ? "#fff" : ink(s.stroke));
+      }
+      if (!inDefs) for (const [k, p] of [["opacity", "opacity"], ["fill-opacity", "fillOpacity"], ["stroke-opacity", "strokeOpacity"]]) if (s[p] !== "1") o.setAttribute(k, s[p]);
       if (s.strokeWidth) o.setAttribute("stroke-width", s.strokeWidth);
-      if (e.tagName === "text") { o.setAttribute("font-size", s.fontSize); o.setAttribute("text-anchor", s.textAnchor); }
+      if (s.strokeDasharray && s.strokeDasharray !== "none") o.setAttribute("stroke-dasharray", s.strokeDasharray);
+      if (/^(text|tspan)$/.test(e.tagName)) { if (/^stroke/.test(s.paintOrder)) o.setAttribute("paint-order", "stroke"); o.setAttribute("font-size", s.fontSize); o.setAttribute("text-anchor", s.textAnchor); o.setAttribute("font-weight", s.fontWeight); if (s.dominantBaseline !== "auto") o.setAttribute("dominant-baseline", s.dominantBaseline); }
     });
     if (!copy.getAttribute("viewBox")) copy.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
-    copy.removeAttribute("width"); copy.removeAttribute("height");
-    return { type: "chart", svg: new XMLSerializer().serializeToString(copy) };
+    copy.removeAttribute("width"); copy.removeAttribute("height"); copy.querySelectorAll("title").forEach((x) => x.remove());
+    return { type: "chart", title, svg: new XMLSerializer().serializeToString(copy), ratio: box.width / box.height, half: box.width < wide * 0.62 };
+  }
+  const LEGEND = ".yc-leg,.flegend,.ffan-leg,.wn-legend,.co-legend,.cr-leg,.mac-leg,.ft-legend";
+  /** A chart's color key: [color, words] for each swatch. */
+  function legend(e) {
+    const items = [...e.querySelectorAll("i")].flatMap((i) => {
+      const s = getComputedStyle(i), c = [s.backgroundColor, s.borderTopColor, s.color].find((x) => x && !/, 0\)$|transparent/.test(x)); let w = "";
+      if (i.parentElement !== e && i.parentElement.querySelectorAll("i").length === 1) w = t(i.parentElement);
+      else for (let n = i.nextSibling; n && n.nodeName !== "I"; n = n.nextSibling) w += text(n);
+      return c && clean(w) ? [[+s.opacity < 1 ? mix(ink(c), +s.opacity) : ink(c), clean(w)]] : [];
+    });
+    return items.length ? { type: "legend", items } : null;
   }
 
   /** The page on screen as a report. */
-  function read(page = window.WireApp.page()) {
+  function read(page = window.WireApp.page(), { charts = true } = {}) {
     const roots = page === "map" ? [document.querySelector("#mapdetail")] : [...document.querySelectorAll(`.main > .list.${page}-only`)];
-    const blocks = []; let title = "", group = null;
+    const blocks = []; let title = "", group = null, col = 0;
     const flush = () => { if (group) { const b = tidy(group.title, group.head, group.rows, group.all); if (b) blocks.push(b); group = null; } };
     const add = (key, head, cells, all) => { if (group?.key !== key) { flush(); group = { key, title, head, all, rows: [] }; title = ""; } group.rows.push(cells); };
     const walk = (e) => {
       if (!visible(e) && getComputedStyle(e).display !== "contents") return;
-      if (CHARTS[page] && e.matches(CHARTS[page])) { flush(); const b = e.getBoundingClientRect(); if (b.width > 240 && b.height > 100) { if (title) { blocks.push({ type: "head", text: title }); title = ""; } blocks.push(chart(e)); } return; }
-      if (e.matches("svg,canvas,.skw,.tip")) return;
+      if (e.matches("svg")) { if (charts && big(e)) { flush(); blocks.push(chart(e, col, title)); title = ""; } return; }
+      if (charts && e.matches(LEGEND)) { const l = legend(e); if (l) blocks.push(l); return; }
+      if (e.matches("canvas,.skw,.tip")) return;
       if (e.matches("table")) { flush(); const x = readTable(e), b = tidy(title, x.head, x.rows); if (b) { blocks.push(b); title = ""; } return; }
-      if (e.matches(HEADS)) { flush(); title = heading(e); return; }
+      if (e.matches(HEADS)) { flush(); title = heading(e); const l = charts && e.querySelector(".flegend") && legend(e.querySelector(".flegend")); if (l) { blocks.push({ type: "head", text: title }, l); title = ""; } return; }
       if (e.matches(".dial")) { blocks.push({ type: "note", text: `Score ${t(e)}` }); return; }
       if (e.matches(NOTES)) { flush(); const s = noHints(t(e)); if (s) blocks.push({ type: "note", text: s }); return; }
       if (e.matches(TILES)) { const k = kids(e).map(t).filter(Boolean); add("tiles", null, [k[0] || "", k[1] || "", k.slice(2).join(" ")]); return; }
@@ -126,7 +171,16 @@
       if (e.matches("dt")) { add("dl", null, [t(e), t(e.nextElementSibling)]); return; }
       kids(e).forEach(walk);
     };
-    roots.forEach((r) => r && walk(r)); flush();
+    if (charts && page === "map") { // the map is a canvas: keep it as a picture
+      const c = document.querySelector("#map canvas"); if (c?.width > 0 && visible(c)) blocks.push({ type: "image", src: c.toDataURL("image/png") });
+    }
+    roots.forEach((r) => { if (r) { col = r.clientWidth; walk(r); } }); flush();
+    // the item open in the right-hand pane: its chart, under its name
+    const side = charts && page !== "map" && page !== "news" ? window.WirePages[page]?.detail?.() : null;
+    if (side && visible(side)) {
+      const svgs = [...side.querySelectorAll("svg")].filter((x) => visible(x) && big(x)), name = [q(side, ".dhead .code"), t(side.querySelector("h1,h2,h3"))].filter(Boolean).join(" · ");
+      svgs.forEach((x, i) => blocks.push(chart(x, Infinity, i ? "" : name)));
+    }
     if (page === "news") blocks.forEach((b, i) => { if (i === 0) b.title ||= "Top ranked"; else if (b.rows?.length > 60) { b.more = (b.more || 0) + b.rows.length - 60; b.rows = b.rows.slice(0, 60); } });
     const m = window.WireChrome.meta(page);
     const pane = document.querySelector("#codetail"), co = page === "company" && pane.querySelector("h1") ? [q(pane, "h1"), q(pane, ".code")] : [];

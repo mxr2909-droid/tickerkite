@@ -107,6 +107,7 @@
   const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
   const M = { atOrBefore, seriesStats, ordinal, transform, movingAverage, normalize, percentile, yRange, recessionSpans, toTable, toDelimited };
   if (typeof window === "undefined") { module.exports = M; return; }
+  window.TkGraphMath = M; // also used by renderer/reportchart.js
 
   // ---------- page ----------
   const api = window.wire;

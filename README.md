@@ -482,6 +482,15 @@ A dot next to the clock in the top bar shows whether the data is fresh: **green*
 
 **TOP › Report** (RPT, ⌥P) builds one PDF from several pages. Tick pages on the left (sub-views such as Credit: Bond spreads are listed separately), order them on the right by dragging or with the arrows, name the report and press **BUILD PDF**. **SAVE SET** keeps the picks under that name for next time. Tickerkite opens each page in turn, waits up to 20 seconds for its data and prints it as you last left it, after a contents sheet; a page with no data yet is left out and named there. Code: `renderer/reportpage.js`.
 
+**ADD** puts your own items between the pages; click one in the list to edit it.
+
+- **+ CHART:** type tickers, company names or economic series (up to 6 lines, or 12 as returns). Lines, area, columns or returns ranked best to worst; one scale, rebased to 100 or separate panels; 1M to MAX or custom dates; % vs a year ago, moving averages, recession shading, marked dates and levels. The preview is what prints, with a table of latest values and changes. Two different scales are never drawn on one plot: a saved graph with left and right axes prints as two panels.
+- **+ TEXT:** a heading and your own words (blank line = new paragraph, `-` = bullet). What follows runs on under it.
+- **+ COMPANIES:** up to 12 tickers. A side-by-side comparison, then a page each: one-year price, key figures, five fiscal years, last four reports, headlines. Funds and foreign companies get prices and headlines only.
+- **YOUR GRAPHS:** every graph saved on the Graphs page has its own tickbox.
+
+Pages print their charts too, including the sector map and the chart open in the right-hand pane; untick **Print the charts on each page** for tables only. Code: `renderer/reportchart.js` (drawing), `reportedit.js` (editors), `reportpack.js` (companies), `report.js` (reads a page), `src/report.js` (typesets).
+
 **⇩ PDF** in the page header (or ⌘P, File › Save Page as PDF, ⌘K PDF) saves the page you're on as a clean white report: black serif type and ruled tables, with the period, sort, filters and tab you have on screen. It goes to Downloads as `Tickerkite_<code>_<page>_<date>.pdf`, never overwriting an earlier one, and opens. Wide tables print sideways, long lists stop at 200 rows (time-ordered news at 60) and say how many were left out. Graphs and Yield curve include their charts; other pages save tables only. `renderer/report.js` reads the page, `src/report.js` typesets and prints it.
 
 ## Risk monitors
