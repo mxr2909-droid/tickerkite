@@ -8,7 +8,7 @@
 
   // [mnemonic(s), label, page]
   const PAGES = [
-    [["BRIEF", "BRF", "B"], "Brief", "brief"], [["N", "TOP", "NEWS"], "News", "news"], [["PORT", "PF"], "Portfolio", "portfolio"],
+    [["BRIEF", "BRF", "B"], "Brief", "brief"], [["N", "TOP", "NEWS"], "News", "news"],
     [["SC", "ECST", "SCORE"], "Scorecards", "score"], [["ECO", "CAL"], "Calendar", "calendar"], [["WEI", "MKT", "HEAT"], "Markets heatmap", "markets"], [["MAP", "IMAP", "TREE"], "Sector map", "map"], [["FX", "CCY", "DXY"], "Currencies", "fx"],
     [["FED", "WIRP"], "Fed rate path", "fed"], [["GC", "CURVE", "YC"], "Yield curve", "curve"], [["G", "GP", "GRAPH"], "Graphs", "graphs"], [["COMPANY", "DES"], "Company", "company"], [["MA", "MNA", "DEALS"], "Mergers and acquisitions", "mna"],
     [["SEC", "SECTORS", "SECTOR"], "Sectors", "sectors"], [["FIN", "FINTECH", "FT"], "Sectors: Fintech", "fintech"], [["CDS", "CREDIT", "SPREADS"], "Credit", "credit"], [["HF", "FUNDS", "13F"], "Hedge funds", "hf"], [["EARN", "ERN", "SEASON"], "Earnings season", "earn"],[["CTRY", "COUNTRY", "COUNTRIES"], "Countries", "ctry"],[["CMDTY", "COMMOD", "FUTURES"], "Commodities", "cmdty"],[["VERT", "VERTICALS", "INDUSTRY"], "Verticals", "vert"],[["BK", "BANKRUPT", "DISTRESS"], "Bankruptcies", "bk"],
@@ -43,7 +43,7 @@
 
   const norm = (s) => String(s || "").toUpperCase().trim();
   const symRe = /^[A-Z0-9^][A-Z0-9.^=\-]{0,14}$/;
-  /** Local symbols: your watchlist, portfolio and the sidebar markets, with names. */
+  /** Local symbols: your watchlist and the sidebar markets, with names. */
   function localSyms() {
     const out = new Map();
     for (const w of app()?.watch?.() || []) out.set(w.sym, { sym: w.sym, name: w.name, kind: "Watchlist" });
@@ -78,7 +78,6 @@
       for (const [m, label, tab] of acts) add({ key: `t:${s.sym}:${tab}`, group: s.sym, label: `${s.sym} · ${label}`, sub: s.name, hint: m[0], run: () => openTicker(s.sym, tab) });
       if (!only) {
         add({ key: `w:${s.sym}`, group: s.sym, label: `Add ${s.sym} to watchlist`, hint: "", run: () => api.addWatch(s.sym) });
-        add({ key: `pf:${s.sym}`, group: s.sym, label: `Add ${s.sym} to portfolio…`, hint: "", run: () => { app().setPage("portfolio"); setTimeout(() => { const i = document.querySelector("#pfadd input[name=sym]"); if (i) { i.value = s.sym; document.querySelector("#pfadd input[name=shares]")?.focus(); } }, 150); } });
       }
     };
     if (exact) tickerActions(exact, tk);

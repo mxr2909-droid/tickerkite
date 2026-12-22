@@ -47,11 +47,11 @@ Tickerkite opens in the **Terminal** theme: near-black background, blue accents,
 | **MKT** Markets | Indices (WEI · ⌥M) · Sectors (SEC · ⌥N; its second row switches to the **Map**, ⌥H) · Countries (CTRY · ⌥O) · Commodities (CMDTY · ⌥A) · Credit (CDS · ⌥R) · Currencies (FX · ⌥X) · M&A (MA · ⌥Q) · Graphs (GP · ⌥G) |
 | **EQ** Equity | Screener (SCRN · ⌥S) · Company (DES · ⌥D) · Earnings (EARN · ⌥J) · Hedge funds (HF · ⌥U) |
 
-**Portfolio** (PORT, ⌥P) has no tab: open it with ⌥P, ⌘K PORT or View › Portfolio. Removed on 2026-12-21: Portfolio Monte Carlo, Factor probabilities and the Valuation lows page (its 5-year P/S percentile lives on as a Screener filter, below).
+Removed on 2026-12-22: the Portfolio page. Removed on 2026-12-21: Portfolio Monte Carlo, Factor probabilities and the Valuation lows page (its 5-year P/S percentile lives on as a Screener filter, below).
 
 Each page has a footer with its keys. The same codes work in the ⌘K bar. The older slate/indigo look is still there as **Classic**: switch with **View › Switch Theme** (⌘⌥T) or **Settings › Appearance**. The choice is remembered on this Mac. In Classic, the top bar works as described next.
 
-The top bar's main entries are **Brief · News · Portfolio · Markets ▾ · Macro ▾ · Company**. **Markets ▾** opens Markets, the Sector map, Currencies, M&A, **Sectors** (SEC, ⌥N), Yield curve, Fed path and Graphs; **Macro ▾** opens Scorecards and Calendar. A group shows the page you're on. The ⌘⌥0–9 shortcuts, the ⌘K command bar and reopening on your last page work as before. While a page loads it shows placeholder rows, and a failed download says so with a **Try again** button.
+The top bar's main entries are **Brief · News · Markets ▾ · Macro ▾ · Company**. **Markets ▾** opens Markets, the Sector map, Currencies, M&A, **Sectors** (SEC, ⌥N), Yield curve, Fed path and Graphs; **Macro ▾** opens Scorecards and Calendar. A group shows the page you're on. The ⌘⌥0–9 shortcuts, the ⌘K command bar and reopening on your last page work as before. While a page loads it shows placeholder rows, and a failed download says so with a **Try again** button.
 
 | Key | Action |
 |---|---|
@@ -478,10 +478,6 @@ A dot next to the clock in the top bar shows whether the data is fresh: **green*
 - Ratios past sane limits (P/E over 1,000, etc.) show as "—": filings occasionally carry a value in the wrong unit
 - **Insider buyers** and **net insider $**: open-market purchases (Form 4 code P) and sales (S) from the SEC's quarterly insider-transaction data sets, over the two latest quarters it has published (they lag by a quarter or two, and the dates are shown). Grants and option exercises don't count, and each insider counts once. The **Insider buying** preset finds companies where 2+ insiders bought and net buying was positive. Executives sell routinely, so buying is the rarer signal.
 
-## Portfolio (PORT)
-
-Your holdings with today's gain or loss, total gain against what you paid, the asset mix and the Scorecards outlook for your mix. The **holdings map** draws one block per holding, sized by its value and grouped by asset class, colored by **Today**'s move or by **Total gain** since you bought (needs your average cost). Click a block to open that holding in the right pane. The drawing is in `renderer/portfolio.js` and reuses the treemap layout in `renderer/treemap.js`.
-
 ## Risk monitors
 
 The Brief page (BRF) opens with **risk monitors**: the chance of five major events, each from a model whose factors were chosen by cross-validation (`scripts/select-factors.js`), refreshed on launch and every 6 hours.
@@ -618,7 +614,7 @@ test/                parser and ranking tests (npm test)
 - **Tickerkite › Settings…** (`⌘,`) shows your license, an optional Finnhub key and links to the License Agreement, Privacy Policy and Data Sources.
 - The first launch asks you to accept the License Agreement (`legal/EULA.md`). Raising `TERMS_VERSION` in `src/settings.js` asks everyone again.
 - A packaged Tickerkite.app runs a 14-day trial, then needs a Lemon Squeezy license key. `npm start` is a development run and is never locked.
-- **Finnhub key (optional):** with your own free key from finnhub.io, prices for US stocks and ETFs on your watchlist and portfolio come from Finnhub. Indices, futures, FX and charts still come from Yahoo. The key is encrypted with the macOS Keychain.
+- **Finnhub key (optional):** with your own free key from finnhub.io, prices for US stocks and ETFs on your watchlist come from Finnhub. Indices, futures, FX and charts still come from Yahoo. The key is encrypted with the macOS Keychain.
 
 ## Where the data comes from
 

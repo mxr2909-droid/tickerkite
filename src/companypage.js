@@ -52,7 +52,7 @@ function register(ctx) {
     let y;
     try { y = await company.yahoo(sym); } catch (e) { return { ok: false, sym, error: /404/.test(e.message) ? `No market data for "${sym}".` : `Couldn't reach Yahoo Finance (${e.message}).` }; }
     const quote = { price: y.price, currency: y.currency, type: y.type, closes: y.closes.slice(-60) };
-    const base = { ok: true, sym, quote, watch: ctx.get().watch.some((w) => w.sym === sym), held: (ctx.expose.holdings?.() || []).some((h) => h.sym === sym) };
+    const base = { ok: true, sym, quote, watch: ctx.get().watch.some((w) => w.sym === sym) };
     if (y.type !== "EQUITY") return { ...base, sec: false, reason: `${sym} is ${({ ETF: "an ETF", MUTUALFUND: "a mutual fund", CRYPTOCURRENCY: "a cryptocurrency", FUTURE: "a futures contract", INDEX: "an index", CURRENCY: "a currency" })[y.type] || "not a company stock"}, so it has no company filings.` };
 
     let hit = pages[sym];

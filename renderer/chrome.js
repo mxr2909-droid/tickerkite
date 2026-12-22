@@ -21,7 +21,6 @@
     ["graphs", "GP", "GRAPHS", 6, "/ ADD SERIES · ESC CANCEL TOOL"],
     ["warn", "WARN", "WARNING HISTORY", "W", "1–5 MONITOR · PAST RISK WARNINGS AND WHAT FOLLOWED"],
     ["screen", "SCRN", "STOCK SCREENER", "S", "↵ OPEN COMPANY · CLICK A COLUMN TO SORT · SEC FILINGS + YAHOO PRICES"],
-    ["portfolio", "PORT", "PORTFOLIO", 7, "↑↓ MOVE · ↵ CHART · ESC DESELECT"],
     ["company", "DES", "COMPANY", 9, "1–8 / ←→ TAB · ↵ CHART · / OR ⌘K LOOK UP"],
     ["mna", "MA", "MERGERS AND ACQUISITIONS", "Q", "/ SEARCH · ↑↓ MOVE · ↵ OPEN FILING · R REFRESH · SEC EDGAR FILINGS"],
     ["sectors", "SEC", "SECTOR DEEP DIVES", "N", "←→ SECTOR · 1–7 PERIOD · ↑↓ MOVE · ↵ CHART · ESC BACK · R REFRESH"],
@@ -45,11 +44,10 @@
   // moves between them (Scorecard | Warnings, Deep dives | Map)
   const VIEWS = { score: [["score", "SCORECARD"], ["warn", "WARNINGS"]], sectors: [["sectors", "DEEP DIVES"], ["map", "MAP"]] };
   const PARENT = { warn: "score", map: "sectors" };
-  // Portfolio has no tab: it opens with ⌥P, ⌘K PORT or View › Portfolio
   // short page names for the second row
-  const SHORT = { news: "News", brief: "Brief", score: "Scorecard", calendar: "Calendar", fed: "Fed Path", curve: "Yield Curve", warn: "Warnings", markets: "Indices", map: "Sector Map", fx: "Currencies", mna: "M&A", sectors: "Sectors", credit: "Credit", hf: "Hedge Funds", earn: "Earnings", ctry: "Countries", cmdty: "Commodities", vert: "Verticals", bk: "Bankruptcies", graphs: "Graphs", screen: "Screener", company: "Company", portfolio: "Portfolio" };
-  // one-letter shortcut per page, pressed with ⌥ (Option); mnemonic: Top, Brief, Economic scorecard, Calendar, Fed, Yield curve, Warnings, fActor, Markets, sector map (Heat), fX, Graphs, Screener, Company (Des), Portfolio, mOnte carlo, M&A (Q), sectors (N, the old fiNtech key), Valuation lows
-  const KEYS = { news: "T", brief: "B", score: "E", calendar: "C", fed: "F", curve: "Y", warn: "W", markets: "M", map: "H", fx: "X", graphs: "G", screen: "S", company: "D", portfolio: "P", mna: "Q", sectors: "N", credit: "R", hf: "U", earn: "J", ctry: "O", cmdty: "A", vert: "V", bk: "K" };
+  const SHORT = { news: "News", brief: "Brief", score: "Scorecard", calendar: "Calendar", fed: "Fed Path", curve: "Yield Curve", warn: "Warnings", markets: "Indices", map: "Sector Map", fx: "Currencies", mna: "M&A", sectors: "Sectors", credit: "Credit", hf: "Hedge Funds", earn: "Earnings", ctry: "Countries", cmdty: "Commodities", vert: "Verticals", bk: "Bankruptcies", graphs: "Graphs", screen: "Screener", company: "Company" };
+  // one-letter shortcut per page, pressed with ⌥ (Option); mnemonic: Top, Brief, Economic scorecard, Calendar, Fed, Yield curve, Warnings, fActor, Markets, sector map (Heat), fX, Graphs, Screener, Company (Des), M&A (Q), sectors (N, the old fiNtech key), Valuation lows
+  const KEYS = { news: "T", brief: "B", score: "E", calendar: "C", fed: "F", curve: "Y", warn: "W", markets: "M", map: "H", fx: "X", graphs: "G", screen: "S", company: "D", mna: "Q", sectors: "N", credit: "R", hf: "U", earn: "J", ctry: "O", cmdty: "A", vert: "V", bk: "K" };
   const groupOf = (p) => GROUPS.findIndex((g) => g[1].includes(PARENT[p] || p));
   const lastIn = {};   // group index -> last page opened in it
   const META = Object.fromEntries(PAGES.map((p) => [p[0], { code: p[1], title: p[2], digit: p[3], hint: p[4] }]));

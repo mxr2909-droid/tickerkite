@@ -2,7 +2,7 @@
 // ctx: { ipcMain, send, get, expose, bus }
 //  - IPC channels must start with "brief:" (the preload only forwards those)
 // Everything here is assembled from what other modules already hold (stories, quotes, scorecards, the calendar,
-// release reactions, the portfolio), plus index futures, so the brief opens instantly. The renderer decides when to
+// release reactions), plus index futures, so the brief opens instantly. The renderer decides when to
 // show it (first look of the day, or after 4+ hours away) and passes `since`, the time you last had Tickerkite in front of you.
 const quotes = require("./quotes");
 
@@ -57,8 +57,6 @@ function register(ctx) {
     const markets = [...(await futures().catch(() => [])), ...MARKETS.map((s) => byS.get(s)).filter((q) => q && q.last != null)]
       .map(({ sym, label, type, last, chg, pct }) => ({ sym, label, type, last, chg, pct }));
     const releases = ctx.expose.releases?.() || [];
-    ctx.expose.refreshPortfolio?.();
-    const pf = ctx.expose.portfolio?.();
     const week = ctx.expose.calendarWeek?.() || [];
     return {
       now, since: since || null,
@@ -67,13 +65,7 @@ function register(ctx) {
       today: todayEvents(ctx.expose.calendarToday?.(), releases),
       released: releases.filter((r) => now - r.t < 24 * 3600e3),
       earnings: week.filter((e) => e.cat === "earnings" && (e.rank || e.mine) && e.t >= now - 24 * 3600e3).slice(0, 8).map((e) => ({ t: e.t, sym: e.sym, title: e.title, timed: e.timed !== false })),
-      outlook: outlooks(g.scores),
-      portfolio: pf && pf.rows.length ? {
-        total: pf.total, outlook: pf.outlook, cash: pf.cash,
-        movers: pf.rows.filter((r) => r.pct != null).sort((a, b) => Math.abs(b.dayPnl || 0) - Math.abs(a.dayPnl || 0)).slice(0, 4)
-          .map(({ sym, name, pct, dayPnl }) => ({ sym, name, pct, dayPnl })),
-        news: pf.news.filter((s) => s.updated >= Math.max(since || 0, now - MAX_SINCE)).slice(0, 5)
-      } : null
+      outlook: outlooks(g.scores)
     };
   }
 

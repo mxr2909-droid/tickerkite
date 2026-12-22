@@ -379,7 +379,6 @@
       <div class="co-acts">
         <button type="button" class="open" data-chart>Open chart</button>
         ${d.watch ? `<span class="co-tag">★ On your watchlist</span>` : `<button type="button" class="co-ghost" data-watch>★ Add to watchlist</button>`}
-        ${d.held ? `<span class="co-tag">In your portfolio</span>` : `<button type="button" class="co-ghost" data-port>Add to portfolio</button>`}
       </div>
       ${d.sec && d.cik ? `<p class="co-note">SEC CIK ${esc(d.cik)} · <button type="button" class="co-linkb" data-url="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${esc(d.cik)}">All filings on sec.gov ↗</button>${d.fetchedAt ? ` · data from ${new Date(d.fetchedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} <button type="button" class="co-linkb" data-reload>Refresh</button>` : ""}</p>` : ""}`;
   }
@@ -397,7 +396,6 @@
     if (e.target.closest("[data-compsretry]")) { section("comps"); return render(); }
     const peer = e.target.closest("[data-peer]"); if (peer) return open(peer.dataset.peer, "overview");
     if (e.target.closest("[data-watch]")) { api.addWatch(C.sym).then((r) => { if (r.ok && C.data) { C.data.watch = true; renderDetail(); } }); return; }
-    if (e.target.closest("[data-port]")) { const sym = C.sym; window.WireApp.setPage("portfolio"); setTimeout(() => { const i = $("#pfadd input[name=sym]"); if (i) { i.value = sym; $("#pfadd input[name=shares]")?.focus(); } }, 150); return; }
     const s = e.target.closest("[data-sid]"); if (s) { if (!window.WireInstrument.onStory?.(s.dataset.sid) && s.dataset.url) api.open(s.dataset.url); return; }
     const u = e.target.closest("[data-url]"); if (u && u.dataset.url) api.open(u.dataset.url);
   };

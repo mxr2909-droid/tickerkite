@@ -82,7 +82,7 @@
           <p class="wset-note">Also View › Switch Theme (⌘⌥T). Remembered on this Mac.</p></section>
         <section><h3>License</h3>${licenseBlock(l)}</section>
         <section><h3>Stock quotes</h3>
-          <p>Tickerkite gets prices from Yahoo Finance's public pages by default. Add your own free <b>Finnhub</b> key (finnhub.io › Get free API key) and prices for US stocks and ETFs on your watchlist and portfolio come from Finnhub instead. Indices, futures, FX and charts still use Yahoo.</p>
+          <p>Tickerkite gets prices from Yahoo Finance's public pages by default. Add your own free <b>Finnhub</b> key (finnhub.io › Get free API key) and prices for US stocks and ETFs on your watchlist come from Finnhub instead. Indices, futures, FX and charts still use Yahoo.</p>
           ${st.finnhub.set ? `<div class="wset-row"><span class="wset-state">Finnhub key ${esc(st.finnhub.masked)} · in use</span><button type="button" class="ghost" data-act="rmkey">Remove</button></div>`
             : `<form class="wset-row" data-form="finnhub"><input name="key" placeholder="Finnhub API key" aria-label="Finnhub API key" spellcheck="false" autocomplete="off"><button type="submit">Save</button></form>`}
           <p class="wset-note">The key is stored in your macOS Keychain and sent only to finnhub.io.</p></section>

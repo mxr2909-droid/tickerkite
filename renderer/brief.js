@@ -1,5 +1,5 @@
 /* Tickerkite Brief page. Registers with app.js through window.WirePages (see the "pages" section there).
-   One screen to start the day: overnight markets, the biggest stories since you last looked, your portfolio,
+   One screen to start the day: overnight markets, the biggest stories since you last looked,
    the Scorecards outlooks and what changed, and today's releases (with their market reaction once measured).
    It opens by itself the first time you look at Tickerkite each day, or after 4+ hours away. src/brief.js assembles it. */
 (() => {
@@ -35,8 +35,6 @@
   const et = (t) => ETF.format(new Date(t)).replace(" AM", "a").replace(" PM", "p");
   const cls = (v) => (v > 0 ? "up" : v < 0 ? "dn" : "");
   const pct = (v, d = 2) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d) + "%");
-  const usd = (v) => (v == null ? "—" : (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 0 }));
-  const sgnUsd = (v) => (v == null ? "—" : (v > 0 ? "+" : "") + usd(v));
   const move = (m) => (m.unit === "bp" ? `${m.v > 0 ? "+" : m.v < 0 ? "−" : ""}${Math.abs(m.v).toFixed(0)}bp` : pct(m.v));
   const grade = (s) => (s == null ? "" : s >= 60 ? "g-up" : s >= 40 ? "g-mid" : "g-dn");
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60e3); return m < 60 ? `${Math.max(1, m)}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`; };
@@ -97,15 +95,6 @@
         <span class="dim">${esc(s.code)} · ${ago(s.updated)}${s.sources > 1 ? ` · ${s.sources} outlets` : ""}</span></span></button>`).join("")
       : `<p class="none">Nothing big since you last looked.</p>`;
 
-    const p = d.portfolio;
-    const pf = p ? `<section class="bf-card bf-pf"><h3>Your portfolio <button type="button" class="bf-link" data-page="portfolio">Open ›</button></h3>
-        <div class="bf-pfn"><div><span>Value</span><b>${usd(p.total.value)}</b></div><div><span>Today</span><b class="${cls(p.total.dayPnl)}">${sgnUsd(p.total.dayPnl)}</b><em class="${cls(p.total.dayPnl)}">${pct(p.total.dayPct)}</em></div>
-        <div><span>Outlook</span><b class="${grade(p.outlook)}">${p.outlook ?? "—"}</b><em class="dim">/100</em></div></div>
-        ${p.movers.length ? `<div class="bf-movers">${p.movers.map((m) => `<span><b>${esc(m.sym)}</b> <em class="${cls(m.pct)}">${pct(m.pct)}</em> <i class="${cls(m.dayPnl)}">${sgnUsd(m.dayPnl)}</i></span>`).join("")}</div>` : ""}
-        ${p.news.length ? `<div class="bf-sub">In the news</div>${p.news.map((s) => `<button type="button" class="bf-mini" data-sid="${esc(s.id)}"><b>${esc(s.syms.join(" "))}</b> ${esc(s.title)}</button>`).join("")}` : ""}</section>`
-      : `<section class="bf-card bf-pf bf-empty"><h3>Your portfolio</h3><p>Add what you own to see your day's gain or loss and an outlook for your mix here.</p>
-        <button type="button" class="bf-btn" data-page="portfolio">Add holdings</button></section>`;
-
     const o = d.outlook;
     const ol = o ? `<section class="bf-card"><h3>Outlook, next 6–12 months <button type="button" class="bf-link" data-page="score">Scorecards ›</button></h3>
         ${o.rows.map((r) => `<div class="bf-ol"><span>${esc(r.name)}</span><span class="bf-olbar"><i class="${grade(r.score)}" style="width:${r.score}%"></i></span><b class="${grade(r.score)}">${r.score}</b><em class="${cls(r.w1)}">${r.w1 ? (r.w1 > 0 ? "▲" : "▼") + Math.abs(r.w1) : "–"}</em></div>`).join("")}
@@ -114,7 +103,7 @@
 
     el.innerHTML = `<div class="bf">${hero}${monitorsPanel()}${mk}
       <section class="bf-card"><h3>Top stories ${d.since ? "since you last looked" : "today"} <button type="button" class="bf-link" data-page="news">All news ›</button></h3>${stories}</section>
-      <div class="bf-cols">${pf}${ol}</div></div>`;
+      <div class="bf-cols">${ol}</div></div>`;
   }
 
   // ---------- right pane: today ----------

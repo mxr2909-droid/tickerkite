@@ -29,7 +29,7 @@ Tickerkite doesn't produce market data or news. It downloads them directly to yo
 
 ## 5. Your data
 
-Tickerkite keeps your watchlist, portfolio, settings and caches on your Mac. See the Privacy Policy for exactly what leaves your Mac and where it goes.
+Tickerkite keeps your watchlist, settings and caches on your Mac. See the Privacy Policy for exactly what leaves your Mac and where it goes.
 
 ## 6. Updates
 

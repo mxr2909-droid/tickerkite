@@ -17,7 +17,7 @@ const EventEmitter = require("events");
 const PAGE_MODULES = {
   calendar: require("./calendar"), markets: require("./markets"), 
   fed: require("./fed"), graphs: require("./graphs"), recession: require("./recession"),
-  board: require("./board"), releases: require("./releases"), portfolio: require("./portfolio"), brief: require("./brief"),
+  board: require("./board"), releases: require("./releases"), brief: require("./brief"),
   mna: require("./mna"), companypage: require("./companypage"), curve: require("./curve"), fx: require("./fx"), sectormap: require("./sectormap"), command: require("./command"), factor: require("./factor"), monitors: require("./monitors"), screen: require("./screen"), sectors: require("./sectors"), multiples: require("./multiples"), credit: require("./credit"), hf: require("./hf"), earn: require("./earn"), ctry: require("./ctry"), cmdty: require("./cmdty"), vert: require("./vert"), bk: require("./bk"), rif: require("./rif")
 };
 const bus = new EventEmitter(); // "news" | "quotes" | "scores" after each refresh, for page modules
@@ -41,7 +41,7 @@ let prefs = { alerts: true, watchAlerts: true, releaseAlerts: true, widget: { op
 const userDir = () => app.getPath("userData");
 
 // The app was called WIRE before 1.0. On the first Tickerkite launch, copy the old data folder
-// (watchlist, portfolio, settings, caches, saved view state) so nothing is lost. The old folder stays.
+// (watchlist, settings, caches, saved view state) so nothing is lost. The old folder stays.
 (function migrateFromWire() {
   try {
     const appData = app.getPath("appData");
@@ -593,7 +593,6 @@ function buildMenu() {
         { label: "Markets", accelerator: "CmdOrCtrl+Alt+4", click: () => setPageInFocused("markets") },
         { label: "Fed", accelerator: "CmdOrCtrl+Alt+5", click: () => setPageInFocused("fed") },
         { label: "Graphs", accelerator: "CmdOrCtrl+Alt+6", click: () => setPageInFocused("graphs") },
-        { label: "Portfolio", accelerator: "CmdOrCtrl+Alt+7", click: () => setPageInFocused("portfolio") },
         { label: "Sector Map", click: () => setPageInFocused("map") },
         { label: "Currencies", accelerator: "CmdOrCtrl+Alt+X", click: () => setPageInFocused("fx") },
         { label: "Yield Curve", accelerator: "CmdOrCtrl+Alt+8", click: () => setPageInFocused("curve") },
@@ -755,7 +754,7 @@ app.whenReady().then(() => {
     license: () => lic?.status() || null,
     checkUpdates: () => upd?.checkNow(),
     onChange: () => { if (locked() && widget) closeWidget(); },
-    expose: {}, // getters modules publish for each other (calendarToday, releases, portfolio, …)
+    expose: {}, // getters modules publish for each other (calendarToday, releases, …)
     prefs: () => prefs,
     showPage: (p) => { showStory(null); win?.webContents.send("page:set", p); },
     get: () => ({ stories: state.stories, quotes: state.quotes, watch: state.watch, scores: macro.result }),

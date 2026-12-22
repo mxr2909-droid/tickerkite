@@ -10,7 +10,7 @@ Tickerkite is a desktop app. It has no account system, no analytics and no track
 
 Tickerkite stores these files in ~/Library/Application Support/Tickerkite. They never leave your Mac:
 
-- your watchlist, portfolio holdings, saved charts and settings
+- your watchlist, saved charts and settings
 - news, price and economic-data caches
 - your license status
 
@@ -18,7 +18,7 @@ If you add a Finnhub API key, Tickerkite encrypts it with your macOS Keychain be
 
 ## What Tickerkite sends, and where
 
-- **News and market data requests.** Tickerkite downloads headlines, prices and economic data directly from each source listed under Data Sources. Like any website you visit, those sources see your IP address and that the request comes from Tickerkite. Tickerkite doesn't tell them what is on your watchlist or in your portfolio, beyond the symbol it is asking about.
+- **News and market data requests.** Tickerkite downloads headlines, prices and economic data directly from each source listed under Data Sources. Like any website you visit, those sources see your IP address and that the request comes from Tickerkite. Tickerkite doesn't tell them what is on your watchlist, beyond the symbol it is asking about.
 - **SEC contact email.** If you open a company's filings, the SEC asks apps for a contact email. Tickerkite sends the email you enter only to sec.gov, in the request header.
 - **Finnhub key.** If you add one, it goes only to finnhub.io, with the stock symbols Tickerkite asks it to quote.
 - **License checks.** When you activate Tickerkite, and about twice a day after that, Tickerkite sends your license key, an activation ID and your Mac's name to Lemon Squeezy (lemonsqueezy.com) to check that the license is valid. Your Mac's name is sent so you can tell your activations apart.

@@ -1,6 +1,6 @@
 // Delayed quotes from Yahoo Finance's public chart endpoint (no key), through src/data/yahoo.js.
 // It is unofficial and can change; failures show as "—" in the app. With a Finnhub key (Settings),
-// prices for US stocks and ETFs (watchlist, portfolio) come from Finnhub instead; Yahoo still draws the sparkline.
+// prices for US stocks and ETFs (watchlist) come from Finnhub instead; Yahoo still draws the sparkline.
 const yahoo = require("./data/yahoo");
 const finnhub = require("./data/finnhub");
 
@@ -22,7 +22,7 @@ let KEYS = {};
 function setKeys(k) { KEYS = { ...(k || {}) }; }
 
 async function one([sym, label, type, extra = {}]) {
-  if (KEYS.finnhub && finnhub.finnhubSymbol(sym)) { // US stocks and ETFs: watchlist and portfolio
+  if (KEYS.finnhub && finnhub.finnhubSymbol(sym)) { // US stocks and ETFs: your watchlist
     const [fh, y] = await Promise.all([finnhub.quote(sym, KEYS.finnhub).catch(() => null), yahooOne(sym, label, type, extra)]);
     if (fh) return { ...y, last: fh.last, prev: fh.prev, chg: fh.last - fh.prev, pct: ((fh.last - fh.prev) / fh.prev) * 100, time: fh.time || y.time, src: "Finnhub" };
     return y;
