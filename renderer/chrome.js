@@ -11,6 +11,7 @@
   const PAGES = [
     ["news", "TOP", "TOP NEWS", 1, "1–7 DESK · ↑↓ MOVE · ↵ OPEN · / SEARCH · ESC CLEAR · ⌘R RELOAD"],
     ["brief", "BRF", "MORNING BRIEF", 0, "R RELOAD · ⌘K GO TO"],
+    ["report", "RPT", "REPORT BUILDER", "P", "TICK PAGES · DRAG TO REORDER · ↵ BUILD PDF"],
     ["score", "ECST", "MACRO SCORECARD", 2, "1–6 ASSET · B BOARD · ↑↓ MOVE · ↵ CHART"],
     ["calendar", "ECO", "ECONOMIC CALENDAR", 3, "1–5 REGION · ←→ WEEK · ↑↓ MOVE · T TODAY · / SEARCH · R RELOAD"],
     ["fx", "FX", "CURRENCIES AND THE DOLLAR", "X", "↵ CHART ROW · R RELOAD · YAHOO FINANCE, DELAYED"],
@@ -35,7 +36,7 @@
   // Top-level tabs and their sub-tabs (page ids). A group with one page shows no sub-row.
   // [label, pages, code]: the top row reads "CODE Label"; the second row lists the group's pages the same way
   const GROUPS = [
-    ["News", ["news", "brief"], "TOP"],
+    ["News", ["news", "brief", "report"], "TOP"],
     ["Macro", ["score", "vert", "calendar", "fed", "curve", "bk"], "ECON"],
     ["Markets", ["markets", "sectors", "ctry", "cmdty", "credit", "fx", "mna", "graphs"], "MKT"],
     ["Equity", ["screen", "company", "earn", "hf"], "EQ"]
@@ -45,9 +46,9 @@
   const VIEWS = { score: [["score", "SCORECARD"], ["warn", "WARNINGS"]], sectors: [["sectors", "DEEP DIVES"], ["map", "MAP"]] };
   const PARENT = { warn: "score", map: "sectors" };
   // short page names for the second row
-  const SHORT = { news: "News", brief: "Brief", score: "Scorecard", calendar: "Calendar", fed: "Fed Path", curve: "Yield Curve", warn: "Warnings", markets: "Indices", map: "Sector Map", fx: "Currencies", mna: "M&A", sectors: "Sectors", credit: "Credit", hf: "Hedge Funds", earn: "Earnings", ctry: "Countries", cmdty: "Commodities", vert: "Verticals", bk: "Bankruptcies", graphs: "Graphs", screen: "Screener", company: "Company" };
-  // one-letter shortcut per page, pressed with ⌥ (Option); mnemonic: Top, Brief, Economic scorecard, Calendar, Fed, Yield curve, Warnings, fActor, Markets, sector map (Heat), fX, Graphs, Screener, Company (Des), M&A (Q), sectors (N, the old fiNtech key), Valuation lows
-  const KEYS = { news: "T", brief: "B", score: "E", calendar: "C", fed: "F", curve: "Y", warn: "W", markets: "M", map: "H", fx: "X", graphs: "G", screen: "S", company: "D", mna: "Q", sectors: "N", credit: "R", hf: "U", earn: "J", ctry: "O", cmdty: "A", vert: "V", bk: "K" };
+  const SHORT = { news: "News", brief: "Brief", report: "Report", score: "Scorecard", calendar: "Calendar", fed: "Fed Path", curve: "Yield Curve", warn: "Warnings", markets: "Indices", map: "Sector Map", fx: "Currencies", mna: "M&A", sectors: "Sectors", credit: "Credit", hf: "Hedge Funds", earn: "Earnings", ctry: "Countries", cmdty: "Commodities", vert: "Verticals", bk: "Bankruptcies", graphs: "Graphs", screen: "Screener", company: "Company" };
+  // one-letter shortcut per page, pressed with ⌥ (Option); mnemonic: Top, Brief, Economic scorecard, Calendar, Fed, Yield curve, Warnings, fActor, Markets, sector map (Heat), fX, Graphs, Screener, Company (Des), rePort, M&A (Q), sectors (N, the old fiNtech key), Valuation lows
+  const KEYS = { news: "T", brief: "B", score: "E", calendar: "C", fed: "F", curve: "Y", warn: "W", markets: "M", map: "H", fx: "X", graphs: "G", screen: "S", company: "D", report: "P", mna: "Q", sectors: "N", credit: "R", hf: "U", earn: "J", ctry: "O", cmdty: "A", vert: "V", bk: "K" };
   const groupOf = (p) => GROUPS.findIndex((g) => g[1].includes(PARENT[p] || p));
   const lastIn = {};   // group index -> last page opened in it
   const META = Object.fromEntries(PAGES.map((p) => [p[0], { code: p[1], title: p[2], digit: p[3], hint: p[4] }]));
@@ -67,7 +68,7 @@
   const sub = document.createElement("nav");
   sub.className = "fsub"; sub.setAttribute("aria-label", "Pages");
   // second row: the group's pages, then this page's header (title, page tools, status, pulled time, pop out)
-  sub.innerHTML = `<span class="fs-tabs" role="tablist"></span><b class="ph-code" id="phCode" hidden></b><span class="ph-title" id="phTitle"></span><span class="ph-tools" id="phTools"></span><span class="ph-status" id="phStatus"></span><span class="ph-pulled num" id="phPulled"></span><button type="button" class="ph-pop" id="phPop" title="Open this page in its own window (⌘⇧N) · Window › Tile Windows (⌘⌥T) arranges them">⧉ POP OUT</button>`;
+  sub.innerHTML = `<span class="fs-tabs" role="tablist"></span><b class="ph-code" id="phCode" hidden></b><span class="ph-title" id="phTitle"></span><span class="ph-tools" id="phTools"></span><span class="ph-status" id="phStatus"></span><span class="ph-pulled num" id="phPulled"></span><button type="button" class="ph-pop" id="phPdf" title="Save this page as a PDF in Downloads (⌘P)">⇩ PDF</button><button type="button" class="ph-pop" id="phPop" title="Open this page in its own window (⌘⇧N) · Window › Tile Windows (⌘⌥T) arranges them">⧉ POP OUT</button>`;
   bar.after(sub);
   const tabsEl = sub.querySelector(".fs-tabs");
 
@@ -155,6 +156,7 @@
     window.wire.page.invoke("health:get").then((h) => { H = h; paintHealth(); }).catch(() => {});
   }
 
+  sub.querySelector("#phPdf").addEventListener("click", () => window.TkReport?.save());
   sub.querySelector("#phPop").addEventListener("click", () => window.wire?.popout(window.WireApp?.page?.() || "news"));
 
   const hint = document.createElement("span");
@@ -220,6 +222,11 @@
     title(page, text) { if (text == null) delete C.title[page]; else C.title[page] = text; if (page === C.page) paint(); },
     /** page controls shown after the title (an HTML string; the page listens for clicks on #phTools itself) */
     tools(page, html) { C.tools[page] = html || ""; if (page === C.page) paint(); },
+    /** what a page's PDF report is called (renderer/report.js) */
+    meta: (page) => {
+      const m = META[page] || META.news, title = C.title[page], tab = page === C.page ? [...$("#phTools").querySelectorAll('[aria-selected="true"],[aria-pressed="true"]')].map((b) => b.textContent.trim()).join(", ") : "";
+      return { code: m.code, name: SHORT[page] || m.title, sub: [title, tab].filter(Boolean).join(" · ") };
+    },
     codes: () => PAGES.map(([p, code]) => [code, p])
   };
   // the menu toggle (View › Switch Theme); after any switch the page redraws so tile colors follow the theme

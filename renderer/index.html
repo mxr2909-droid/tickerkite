@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="cmdty.css">
 <link rel="stylesheet" href="vert.css">
 <link rel="stylesheet" href="bk.css">
+<link rel="stylesheet" href="reportpage.css">
 <link rel="stylesheet" href="map.css">
 <link rel="stylesheet" href="warn.css">
 <link rel="stylesheet" href="screen.css">
@@ -62,6 +63,7 @@
       <div class="pages" id="pages" role="tablist" aria-label="Pages">
         <button type="button" role="tab" data-p="brief" aria-selected="false" title="Brief (⌘⌥0)">Brief</button>
         <button type="button" role="tab" data-p="news" aria-selected="true" title="News (⌘⌥1)">News</button>
+        <button type="button" role="tab" data-p="report" aria-selected="false" title="Report builder (⌥P)">Report</button>
         <div class="pgrp" data-g="Markets">
           <button type="button" class="gbtn" aria-haspopup="menu" aria-expanded="false"><span>Markets</span><i>▾</i></button>
           <div class="gmenu" role="menu" hidden>
@@ -126,6 +128,7 @@
     <div class="list num cmdty-only" id="cmdty" aria-label="Commodities"></div>
     <div class="list num vert-only" id="vert" aria-label="Verticals"></div>
     <div class="list num bk-only" id="bk" aria-label="Bankruptcies"></div>
+    <div class="list num report-only" id="report" aria-label="Report builder"></div>
     <div class="secbar news-only">
       <div class="l"><b>Top Ranked News</b><span>|</span><em id="more">More »</em></div>
       <div class="toggle" id="mode">
@@ -166,6 +169,7 @@
   <aside class="detail cmdty-only" id="cmdtydetail" aria-label="Commodity detail"></aside>
   <aside class="detail vert-only" id="vertdetail" aria-label="Vertical detail"></aside>
   <aside class="detail bk-only" id="bkdetail" aria-label="Bankruptcy detail"></aside>
+  <aside class="detail report-only" id="reportdetail" aria-label="In this report"></aside>
 </div>
 <script src="ui.js"></script>
 <script src="company.js"></script>
@@ -208,6 +212,8 @@
 <script src="rif.js"></script>
 <script src="command.js"></script>
 <script src="chrome.js"></script>
+<script src="report.js"></script>
+<script src="reportpage.js"></script>
 <script src="app.js"></script>
 <script src="settings.js"></script>
 </body>

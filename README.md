@@ -42,7 +42,7 @@ Tickerkite opens in the **Terminal** theme: near-black background, blue accents,
 
 | Tab | Pages (code · shortcut) |
 |---|---|
-| **TOP** News | News (TOP · ⌥T) · Brief (BRF · ⌥B) |
+| **TOP** News | News (TOP · ⌥T) · Brief (BRF · ⌥B) · Report (RPT · ⌥P) |
 | **ECON** Macro | Scorecard (ECST · ⌥E; its second row switches to **Warnings**, ⌥W) · Verticals (VERT · ⌥V) · Calendar (ECO · ⌥C) · Fed path (FED · ⌥F) · Yield curve (GC · ⌥Y) · Bankruptcies (BK · ⌥K) |
 | **MKT** Markets | Indices (WEI · ⌥M) · Sectors (SEC · ⌥N; its second row switches to the **Map**, ⌥H) · Countries (CTRY · ⌥O) · Commodities (CMDTY · ⌥A) · Credit (CDS · ⌥R) · Currencies (FX · ⌥X) · M&A (MA · ⌥Q) · Graphs (GP · ⌥G) |
 | **EQ** Equity | Screener (SCRN · ⌥S) · Company (DES · ⌥D) · Earnings (EARN · ⌥J) · Hedge funds (HF · ⌥U) |
@@ -477,6 +477,12 @@ A dot next to the clock in the top bar shows whether the data is fresh: **green*
 - **Save a screen** with "notify me of new names" and get a Mac notification after a daily rebuild when a company newly passes
 - Ratios past sane limits (P/E over 1,000, etc.) show as "—": filings occasionally carry a value in the wrong unit
 - **Insider buyers** and **net insider $**: open-market purchases (Form 4 code P) and sales (S) from the SEC's quarterly insider-transaction data sets, over the two latest quarters it has published (they lag by a quarter or two, and the dates are shown). Grants and option exercises don't count, and each insider counts once. The **Insider buying** preset finds companies where 2+ insiders bought and net buying was positive. Executives sell routinely, so buying is the rarer signal.
+
+## Report builder (RPT) and PDFs
+
+**TOP › Report** (RPT, ⌥P) builds one PDF from several pages. Tick pages on the left (sub-views such as Credit: Bond spreads are listed separately), order them on the right by dragging or with the arrows, name the report and press **BUILD PDF**. **SAVE SET** keeps the picks under that name for next time. Tickerkite opens each page in turn, waits up to 20 seconds for its data and prints it as you last left it, after a contents sheet; a page with no data yet is left out and named there. Code: `renderer/reportpage.js`.
+
+**⇩ PDF** in the page header (or ⌘P, File › Save Page as PDF, ⌘K PDF) saves the page you're on as a clean white report: black serif type and ruled tables, with the period, sort, filters and tab you have on screen. It goes to Downloads as `Tickerkite_<code>_<page>_<date>.pdf`, never overwriting an earlier one, and opens. Wide tables print sideways, long lists stop at 200 rows (time-ordered news at 60) and say how many were left out. Graphs and Yield curve include their charts; other pages save tables only. `renderer/report.js` reads the page, `src/report.js` typesets and prints it.
 
 ## Risk monitors
 

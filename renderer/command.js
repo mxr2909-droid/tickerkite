@@ -8,7 +8,7 @@
 
   // [mnemonic(s), label, page]
   const PAGES = [
-    [["BRIEF", "BRF", "B"], "Brief", "brief"], [["N", "TOP", "NEWS"], "News", "news"],
+    [["BRIEF", "BRF", "B"], "Brief", "brief"], [["N", "TOP", "NEWS"], "News", "news"], [["RPT", "REPORT"], "Report builder", "report"],
     [["SC", "ECST", "SCORE"], "Scorecards", "score"], [["ECO", "CAL"], "Calendar", "calendar"], [["WEI", "MKT", "HEAT"], "Markets heatmap", "markets"], [["MAP", "IMAP", "TREE"], "Sector map", "map"], [["FX", "CCY", "DXY"], "Currencies", "fx"],
     [["FED", "WIRP"], "Fed rate path", "fed"], [["GC", "CURVE", "YC"], "Yield curve", "curve"], [["G", "GP", "GRAPH"], "Graphs", "graphs"], [["COMPANY", "DES"], "Company", "company"], [["MA", "MNA", "DEALS"], "Mergers and acquisitions", "mna"],
     [["SEC", "SECTORS", "SECTOR"], "Sectors", "sectors"], [["FIN", "FINTECH", "FT"], "Sectors: Fintech", "fintech"], [["CDS", "CREDIT", "SPREADS"], "Credit", "credit"], [["HF", "FUNDS", "13F"], "Hedge funds", "hf"], [["EARN", "ERN", "SEASON"], "Earnings season", "earn"],[["CTRY", "COUNTRY", "COUNTRIES"], "Countries", "ctry"],[["CMDTY", "COMMOD", "FUTURES"], "Commodities", "cmdty"],[["VERT", "VERTICALS", "INDUSTRY"], "Verticals", "vert"],[["BK", "BANKRUPT", "DISTRESS"], "Bankruptcies", "bk"],
@@ -23,6 +23,7 @@
   const COMMANDS = [
     [["REFRESH", "R"], "Refresh news and quotes", () => api.refresh()],
     [["UPDATE"], "Update economic data (Scorecards)", () => api.refreshScores()],
+    [["PDF", "PRINT"], "Save this page as a PDF", () => window.TkReport?.save()],
     [["WIDGET"], "Show or hide the floating widget", () => api.widget.toggle()]
   ];
 

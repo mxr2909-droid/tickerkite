@@ -18,7 +18,7 @@ const PAGE_MODULES = {
   calendar: require("./calendar"), markets: require("./markets"), 
   fed: require("./fed"), graphs: require("./graphs"), recession: require("./recession"),
   board: require("./board"), releases: require("./releases"), brief: require("./brief"),
-  mna: require("./mna"), companypage: require("./companypage"), curve: require("./curve"), fx: require("./fx"), sectormap: require("./sectormap"), command: require("./command"), factor: require("./factor"), monitors: require("./monitors"), screen: require("./screen"), sectors: require("./sectors"), multiples: require("./multiples"), credit: require("./credit"), hf: require("./hf"), earn: require("./earn"), ctry: require("./ctry"), cmdty: require("./cmdty"), vert: require("./vert"), bk: require("./bk"), rif: require("./rif")
+  mna: require("./mna"), companypage: require("./companypage"), curve: require("./curve"), fx: require("./fx"), sectormap: require("./sectormap"), command: require("./command"), factor: require("./factor"), monitors: require("./monitors"), screen: require("./screen"), sectors: require("./sectors"), multiples: require("./multiples"), credit: require("./credit"), hf: require("./hf"), earn: require("./earn"), ctry: require("./ctry"), cmdty: require("./cmdty"), vert: require("./vert"), bk: require("./bk"), report: require("./report"), rif: require("./rif")
 };
 const bus = new EventEmitter(); // "news" | "quotes" | "scores" after each refresh, for page modules
 const { INDICATORS, SECTIONS, RECESSIONS } = require("./macro/indicators");
@@ -580,6 +580,13 @@ function buildMenu() {
         { role: "hide" }, { role: "hideOthers" }, { role: "unhide" },
         { type: "separator" },
         { role: "quit" }
+      ]
+    },
+    {
+      label: "File",
+      submenu: [
+        { label: "Report Builder", click: () => setPageInFocused("report") },
+        { label: "Save Page as PDF", accelerator: "CmdOrCtrl+P", click: () => { const f = BrowserWindow.getFocusedWindow(); (f && appWindows().includes(f) ? f : win)?.webContents.send("report:start"); } }
       ]
     },
     { role: "editMenu" },
