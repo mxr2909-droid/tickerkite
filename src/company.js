@@ -212,11 +212,28 @@ function summarize(cf, { splits = [] } = {}) {
   };
 }
 
-/** P/E and P/S from a live price, and where today's P/E sits in its own history. */
-function valuation(sum, price, closes = []) {
+/**
+ * One market value from two sources: `sec` = price × the latest SEC share count, `nasdaq` = Nasdaq's figure.
+ * Close together: the SEC count. Far apart: Nasdaq's, which knows about mergers, depositary shares and one-class
+ * counts. Except when Nasdaq is almost exactly double: that is Nasdaq counting twice (Williams, December 2026).
+ */
+function marketCap(sec, nasdaq) {
+  if (!(nasdaq > 0)) return sec > 0 ? sec : null;
+  if (!(sec > 0)) return nasdaq;
+  const r = nasdaq / sec;
+  return (r >= 0.8 && r <= 1.25) || (r >= 1.9 && r <= 2.2) ? sec : nasdaq;
+}
+
+/**
+ * P/E and P/S from a live price, and where today's P/E sits in its own history. `cap`: Nasdaq's market value, used
+ * when the SEC share count is missing, long out of date (Berkshire's cover-page count stops in 2011) or far off (marketCap).
+ */
+function valuation(sum, price, closes = [], cap = null) {
   if (!sum || price == null) return null;
   const pe = sum.ttm.eps > 0 ? price / sum.ttm.eps : null;
-  const mcap = sum.shares ? price * sum.shares.val : null;
+  const lastEnd = sum.quarters?.at(-1)?.end;
+  const current = sum.shares && !(lastEnd && days(sum.shares.end, lastEnd) > 400);
+  const mcap = marketCap(current ? price * sum.shares.val : null, cap);
   const ps = mcap && sum.ttm.revenue > 0 ? mcap / sum.ttm.revenue : null;
   // historical P/E at each quarter end over ~5 years: monthly close on or before the quarter end
   const since = Date.now() - 5.2 * 365 * DAY;
@@ -381,4 +398,4 @@ async function fetchCompany(sym, { store, contact, force = false } = {}) {
   return { sec: true, ...hit.data, earnings, fetchedAt: hit.at, valuation: valuation(hit.data, y.price, y.closes.slice(-66)), currency: y.currency };
 }
 
-module.exports = { instantNear, totalDebt, fetchCompany, nasdaqEarnings, yahoo, getJSON, UA_BASE, statements, annual, summarize, valuation, quarterly, mergedQuarterly, ttmAt, estimateNextReport, parseNasdaqEarnings, splitFactor, TAGS };
+module.exports = { instantNear, totalDebt, fetchCompany, nasdaqEarnings, yahoo, getJSON, UA_BASE, statements, annual, summarize, valuation, marketCap, quarterly, mergedQuarterly, ttmAt, estimateNextReport, parseNasdaqEarnings, splitFactor, TAGS };

@@ -48,3 +48,18 @@ test("withLows adds the 5-year P/S percentile by symbol and leaves misses null",
   assert.deepEqual(rows.filter((r) => passes(r, [{ m: "psPct", op: "<=", v: 5 }])).map((r) => r.ticker), ["BRK.B"]);
   assert.equal(withLows([{ ticker: "A" }], null)[0].psPct, undefined); // engine not built yet: rows unchanged
 });
+
+test("market cap: cover count adjusted for later splits, checked against Nasdaq's", () => {
+  const f = { cik: 1, ticker: "AAA", name: "A", rev: 1e9, revPrev: 1e9, ni: 1e8, shares: 1e8, sharesEnd: "2026-07-30" };
+  const cap = (px, caps, g = f) => S.rows([g], { AAA: { price: 10, ...px } }, caps)[0];
+  assert.strictEqual(cap({ splits: [{ date: "2026-09-03", ratio: 2 }] }).mcap, 2, "split after the count");
+  assert.strictEqual(cap({ splits: [{ date: "2026-03-03", ratio: 2 }] }).mcap, 1, "split already in the count");
+  assert.strictEqual(cap({}, { AAA: 1.85e9 }).mcap, 1.85, "a merger since the filing");
+  assert.strictEqual(cap({}, { AAA: 2.02e9 }).mcap, 1, "Nasdaq counted twice");
+  const b = cap({}, { AAA: 3e9 }, { ...f, shares: null });
+  assert.deepStrictEqual([b.mcap, b.pe, b.ps], [3, 30, 3], "no SEC count");
+  assert.strictEqual(cap({}, {}, { ...f, shares: null }).mcap, null, "neither: blank, not a guess");
+  assert.deepStrictEqual(S.coverPeriods(Date.parse("2026-12-22")), ["CY2026Q3I", "CY2026Q2I"]);
+  assert.deepStrictEqual(S.coverPeriods(Date.parse("2027-02-01")), ["CY2026Q4I", "CY2026Q3I"]);
+  assert.deepStrictEqual(S.coverMap([{ data: [{ cik: 1, val: 5, end: "b" }] }, null, { data: [{ cik: 1, val: 4, end: "a" }, { cik: 2, val: 3, end: "a" }] }]).get(1), { val: 5, end: "b" });
+});

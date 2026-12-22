@@ -78,3 +78,14 @@ test("earnings date: Nasdaq parsing and the filing-cadence fallback", () => {
   assert.strictEqual(e.estimated, true);
   assert.strictEqual(e.date, "2026-07-31");
 });
+
+test("market cap: Nasdaq's figure replaces a missing, outdated or far-off share count, but not when it is double", () => {
+  const q = (shares) => ({ ...s, shares });
+  assert.strictEqual(valuation(q({ val: 100, end: "2011-04-29" }), 24, [], 5000).mcap, 5000, "outdated");
+  assert.strictEqual(valuation(q({ val: 100, end: "2011-04-29" }), 24).mcap, null, "outdated, no other source");
+  assert.strictEqual(valuation(q({ val: 100, end: "2025-02-01" }), 24, [], 6500).mcap, 6500, "one class");
+  assert.strictEqual(valuation(q({ val: 100, end: "2025-02-01" }), 24, [], 1000).mcap, 1000, "SEC count far too high");
+  assert.strictEqual(valuation(q({ val: 100, end: "2025-02-01" }), 24, [], 4900).mcap, 2400, "Nasdaq counted twice");
+  assert.strictEqual(valuation(q({ val: 100, end: "2025-02-01" }), 24, [], 2500).mcap, 2400, "close enough: the SEC count stays");
+  assert.strictEqual(valuation(q(null), 24, [], 5000).mcap, 5000, "missing");
+});

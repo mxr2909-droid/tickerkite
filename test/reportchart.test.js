@@ -61,3 +61,7 @@ test("columns: long series are thinned to month, quarter or year ends", () => {
   assert.equal(C.resample(daily(1, 2, 60)).every, "");
   const r = C.resample(daily(1, 2, 800)); assert.equal(r.every, "month"); assert.ok(r.P.length <= 72); assert.equal(r.P.at(-1)[0], end);
 });
+
+test("large numbers keep every digit", () => {
+  assert.equal(C.fmt(45446), "45,446"); assert.equal(C.fmt(250000), "250,000"); assert.equal(C.fmt(1.2e6), "1.2M"); assert.equal(C.fmt(-12000), "−12,000");
+});

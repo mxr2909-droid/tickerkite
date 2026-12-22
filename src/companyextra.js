@@ -383,6 +383,9 @@ function create(ctx, { secHeaders, cikOf }) {
     return screen.rows;
   }
 
+  /** Nasdaq's market value for a symbol, or null. */
+  const capOf = (sym) => screenerRows().then((rows) => rows.find((r) => r.sym === sym)?.cap ?? null).catch(() => null);
+
   async function comps(sym) {
     const today = M.numOf(nyIso());
     let rows = [], screenError = null;
@@ -476,7 +479,7 @@ function create(ctx, { secHeaders, cikOf }) {
     return { ok: true, ...e, reaction, priceError, error };
   }
 
-  return { remember, comps, setPeers, headlines, earnings };
+  return { remember, comps, setPeers, headlines, earnings, capOf };
 }
 
 module.exports = { create, reportFilings, filingFor, keyFinancials, fiscalQtrEnd, ttmFigures, lastEarnings, priceReaction, mergeHeadlines, searchName, slimScreener, peerCandidates, trimFund, compsRow, compsStats };

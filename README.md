@@ -470,7 +470,7 @@ A dot next to the clock in the top bar shows whether the data is fresh: **green*
 
 ## Stock screener
 
-**SCRN** (EQ Equity › Screener, ⌥S) filters the ~600 largest US-listed companies by revenue on market cap, P/E, price/sales, revenue growth, gross/operating/net margin, return on equity, debt/equity, 6- and 12-month return and distance from the 52-week high. Fundamentals come from SEC "frames" (one file per line item for every filer, calendar-year annual figures); prices from a year of Yahoo daily closes. Rebuilt daily (about 2 minutes, in the background).
+**SCRN** (EQ Equity › Screener, ⌥S) filters the ~600 largest US-listed companies by revenue on market cap, P/E, price/sales, revenue growth, gross/operating/net margin, return on equity, debt/equity, 6- and 12-month return and distance from the 52-week high. Fundamentals come from SEC "frames" (one file per line item for every filer, calendar-year annual figures); prices from a year of Yahoo daily closes. Market cap is the price times the share count on the latest 10-Q or 10-K cover, checked against Nasdaq's figure: Nasdaq's is used when the two are far apart (mergers, foreign shares) unless it is almost exactly double. Rebuilt daily (about 2 minutes, in the background).
 
 - Presets: Value, Growth, Quality, Momentum, Beaten down, **Near 5-year low** (P/S in the bottom 5% of its own 5-year range), Megacaps, Insider buying; or add your own filters
 - Click a column to sort; click a company for its numbers, its Company page, chart, or to add it to the watchlist

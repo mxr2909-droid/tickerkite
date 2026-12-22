@@ -82,10 +82,11 @@ function register(ctx) {
     }
     let earnings = hit.earnings;
     if (earnings && Date.parse(earnings.date) < Date.now() - DAY && hit.summary) earnings = company.estimateNextReport(hit.summary.filings);
+    const cap = hit.summary && y.currency === "USD" ? await Promise.race([extra.capOf(sym), wait(6000)]) : null;
     return {
       ...base, sec: true, fetchedAt: hit.at, cik: hit.cik, profile: hit.profile, filings: hit.filings,
       summary: hit.summary, statements: hit.statements, earnings, key: hit.key || null,
-      valuation: hit.summary ? company.valuation(hit.summary, y.price, y.closes.slice(-66)) : null,
+      valuation: hit.summary ? company.valuation(hit.summary, y.price, y.closes.slice(-66), cap || null) : null,
       insiderCount: hit.form4.length
     };
   }

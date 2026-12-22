@@ -145,7 +145,7 @@
   async function build() {
     if (R.busy || !R.picks.length) return null;
     R.busy = true; R.stop = false; cover.hidden = false;
-    const parts = [], missing = [], before = new Map(), title = R.name.trim() || NAME;
+    const parts = [], missing = [], before = new Map(), seen = new Map(), title = R.name.trim() || NAME;
     const say = (a, b) => { cover.querySelector("b").textContent = a; cover.querySelector("span").textContent = b; };
     let r;
     try {
@@ -157,6 +157,10 @@
         window.WireApp.setPage(x.page);
         if (x.view) { if (!before.has(x.page)) before.set(x.page, nowView()); pickView(x.view); }
         const rep = await readWhenReady(x.page);
+        if (rep) { // the chart in the right-hand pane is the same for every view of a page: print it once
+          const had = seen.get(x.page) || seen.set(x.page, new Set()).get(x.page), old = new Set(had);
+          rep.blocks = rep.blocks.filter((b) => { if (!b.from) return true; had.add(b.from); return !old.has(b.from); });
+        }
         if (rep) parts.push({ ...rep, title: x.page === "company" ? rep.title : x.label }); else if (!R.stop) missing.push(x.label);
       }
       for (const [page, view] of before) if (view) { window.WireApp.setPage(page); pickView(view); } // leave every page as it was

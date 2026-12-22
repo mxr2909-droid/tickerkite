@@ -103,3 +103,8 @@ test("create builds a snapshot from fake replies, pages EDGAR, sends the contact
   assert.equal(api.series("DRBLACBS").points.length, 2);
   assert.ok(store["bk-months.json"] && store["bk-fdic.json"] && store["bk-fred.json"]);
 });
+
+test("the FDIC list's odd dash is repaired", () => {
+  const r = M.parseFdic("Bank Name,City,State,Cert,Acquiring Institution,Closing Date,Fund\nSilicon Valley Bank,Santa Clara,CA,24735,First\uFFFDCitizens Bank & Trust Company,10-Mar-23,10539\n");
+  assert.equal(r[0].acquirer, "First–Citizens Bank & Trust Company");
+});

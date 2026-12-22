@@ -132,7 +132,7 @@ function fdicDate(s) {
 }
 /** FDIC failed bank list CSV → [{ name, city, state, cert, acquirer, date, fund }] newest first. */
 function parseFdic(text) {
-  const rows = parseCsv(text);
+  const rows = parseCsv(String(text).replace(/\uFFFD/g, "–")); // the file is Windows-1252: its only odd byte is the dash in "First–Citizens"
   if (rows.length < 2) return [];
   const head = rows[0].map((h) => cleanHead(h).toLowerCase());
   const col = (re) => head.findIndex((h) => re.test(h));

@@ -351,7 +351,7 @@
         ${curveChart(c)}
         <div class="fcrow fhead"><span></span><span>LEVEL</span><span>1M</span><span>1Y</span></div>${["3M", "2Y", "10Y", "30Y"].map(row).join("")}`;
     }
-    h += `<div class="isec">MONEY MARKETS</div>${d.strip.map((s) => `<div class="fcrow fmm"><span>${esc(s.name)}</span><span>${pct(s.v)}</span><span class="${hikeCls(s.chg, 0.5)}">${bp(s.chg)}</span><span class="dim">1M</span></div>`).join("")}`;
+    h += `<div class="isec">MONEY MARKETS</div><div class="fcrow fmm fhead"><span></span><span>LEVEL</span><span>1M</span></div>${d.strip.map((s) => `<div class="fcrow fmm"><span>${esc(s.name)}</span><span>${pct(s.v)}</span><span class="${hikeCls(s.chg, 0.5)}">${bp(s.chg)}</span></div>`).join("")}`;
     return `<div class="fside">${h}</div>`;
   }
 

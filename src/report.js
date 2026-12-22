@@ -7,7 +7,7 @@ const path = require("path");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cols = (b) => Math.max(b.head?.length || 0, b.rows?.[0]?.length || 0);
 /** Wide tables print sideways. */
-const landscape = (rep) => rep.blocks.some((b) => b.type === "table" && cols(b) > 10);
+const landscape = (rep) => rep.blocks.some((b) => b.type === "table" && cols(b) > 12);
 
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 function fileName(rep, now = new Date()) {
@@ -23,7 +23,7 @@ function freePath(dir, name, exists = fs.existsSync) {
 }
 
 function table(b) {
-  const n = cols(b), c = (i, v) => (b.num?.[i] ? ' class="n"' : i === 0 && String(v ?? "").length <= 12 ? ' class="k"' : "");
+  const n = cols(b), c = (i, v) => (b.num?.[i] ? ' class="n"' : (i === 0 && String(v ?? "").length <= 12) || /^[A-Z][a-z]{2} \d{1,2}(, \d{4})?$/.test(v) ? ' class="k"' : "");
   const size = n > 18 ? "xs" : n > 10 ? "sm" : "";
   const row = (r, tag) => `<tr>${Array.from({ length: n }, (_, i) => `<${tag}${c(i, r[i])}>${esc(r[i])}</${tag}>`).join("")}</tr>`;
   return `<section>${b.title ? `<h2>${esc(b.title)}</h2>` : ""}<table class="${size}">${b.head ? `<thead>${row(b.head, "th")}</thead>` : ""}<tbody>${b.rows.map((r) => row(r, "td")).join("")}</tbody></table>${b.more > 0 ? `<p class="note">${b.more} more row${b.more === 1 ? "" : "s"} in the app.</p>` : ""}</section>`;
@@ -37,19 +37,20 @@ function prose(s) {
     end(); return out.join("");
   }).join("");
 }
-const figure = (b) => `<figure${b.half ? ' class="half"' : ""}>${b.title ? `<h2>${esc(b.title)}</h2>` : ""}${b.type === "image" ? `<img src="${b.src}" alt="">` : b.svg.replace(/^<svg/, `<svg${b.ratio ? ` style="aspect-ratio:${b.ratio.toFixed(3)}"` : ""}`)}</figure>`;
+const keyLine = (items) => `<p class="key">${items.map(([c, w, dash]) => `<span><i style="${dash ? `background:none;height:0;vertical-align:middle;width:14px;border-top:2px ${dash} ${c}` : `background:${c}`}"></i>${esc(w)}</span>`).join("")}</p>`;
+const figure = (b) => `<figure${b.half ? ' class="half"' : b.side ? ' class="side"' : ""}>${b.title ? `<h2>${esc(b.title)}</h2>` : ""}${b.type === "image" ? `<img src="${b.src}" alt="">` : b.svg.replace(/^<svg/, `<svg${b.ratio ? ` style="aspect-ratio:${b.ratio.toFixed(3)}"` : ""}`)}${b.key?.length ? keyLine(b.key) : ""}</figure>`;
 const block = (b) => (b.type === "table" ? table(b) : b.type === "chart" || b.type === "image" ? figure(b) : b.type === "text" ? `<div class="prose">${prose(b.text)}</div>`
-  : b.type === "legend" ? `<p class="key">${b.items.map(([c, w]) => `<span><i style="background:${c}"></i>${esc(w)}</span>`).join("")}</p>` : b.type === "head" ? `<h2>${esc(b.text)}</h2>` : `<p class="note">${esc(b.text)}</p>`);
+  : `<p class="note">${esc(b.text)}</p>`);
 
 /** Text runs on into whatever follows it, and charts share a sheet; everything else starts a new one. */
 const flows = (prev, cur) => !!prev && landscape(prev) === landscape(cur) && (prev.kind === "text" || (prev.kind === "chart" && (cur.kind === "chart" || cur.kind === "text")));
-const page = (rep, date, on = false) => `<article class="${[landscape(rep) && "wide", on && "on", rep.kind].filter(Boolean).join(" ")}">${on ? "" : '<div class="brand">Tickerkite</div>'}${rep.title ? `<header><h1>${esc(rep.title)}</h1><span>${on ? "" : esc(date)}</span></header>` : ""}
+const page = (rep, date, on = false, i = 0, step = null) => `<article id="p${i}"${step ? ` style="zoom:${step.zoom}"` : ""} class="${[step?.tight && "tight", landscape(rep) && "wide", on && "on", rep.kind].filter(Boolean).join(" ")}">${on ? "" : '<div class="brand">Tickerkite</div>'}${rep.title ? `<header><h1>${esc(rep.title)}</h1><span>${on ? "" : esc(date)}</span></header>` : ""}
   ${rep.sub ? `<p class="sub">${esc(rep.sub)}</p>` : ""}${rep.blocks.map(block).join("\n")}</article>`;
-const contents = (doc, date) => `<article><div class="brand">Tickerkite</div><header><h1>${esc(doc.title)}</h1><span>${esc(date)}</span></header>
-  <section><h2>In this report</h2>${table({ rows: doc.parts.map((p, i) => [`${i + 1}`, p.code, p.title || "Note"]) }).replace("<section>", "").replace("</section>", "")}</section>${doc.missing?.length ? `<p class="note">Left out, no data yet: ${esc(doc.missing.join(", "))}.</p>` : ""}</article>`;
+const contents = (doc, date, starts) => `<article><div class="brand">Tickerkite</div><header><h1>${esc(doc.title)}</h1><span>${esc(date)}</span></header>
+  <section><h2>In this report</h2><table class="toc"><tbody>${doc.parts.map((p, i) => `<tr><td class="k">${i + 1}</td><td class="k">${esc(p.code)}</td><td><a href="#p${i}">${esc(p.title || "Note")}</a></td><td class="n">${starts?.[i] || ""}</td></tr>`).join("")}</tbody></table></section>${doc.missing?.length ? `<p class="note">Left out, no data yet: ${esc(doc.missing.join(", "))}.</p>` : ""}</article>`;
 
 /** One page's report, or { title, parts } for several: a contents sheet, then each on its own sheet. */
-function html(rep, now = new Date()) {
+function html(rep, now = new Date(), { steps = [], starts = null } = {}) {
   const date = now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><title>${esc(rep.title)}</title><style>
   @page{size:8.5in 11in;margin:.7in} @page wide{size:11in 8.5in;margin:.7in}
@@ -70,26 +71,28 @@ function html(rep, now = new Date()) {
   tbody tr:first-child td{padding-top:4px} tbody tr:last-child td{padding-bottom:4px}
   .n{text-align:right;white-space:nowrap}
   .sm{font-size:9px} .sm th{font-size:7.5px;letter-spacing:.02em} .sm td,.sm th{padding-right:6px}
-  .xs{font-size:7px} .xs th{font-size:6px;letter-spacing:0} .xs td,.xs th{padding-right:3px}
+  .xs{font-size:9px} .xs th{font-size:8px;letter-spacing:0} .xs td,.xs th{padding-right:3px}
   .note{font-style:italic;font-size:9.5px;color:#333;margin:6px 0 0}
   figure{margin:14px 0 0;break-inside:avoid} figure h2{margin-top:0} figure.half{display:inline-block;width:49%;margin-right:.5%;vertical-align:top}
   figure img{display:block;max-width:100%;max-height:6in;margin:0 auto} td.k{white-space:nowrap} .key{margin:4px 0 0;font-size:9.5px} .key span{display:inline-block;margin-right:14px} .key i{display:inline-block;width:9px;height:9px;margin-right:4px}
+  figure.side{width:62%} .tight figure svg{max-height:2.4in} .tight figure img{max-height:4in}
+  .toc a{color:inherit;text-decoration:none}
   .prose{font-size:12px;line-height:1.5;margin-top:8px} .prose p{margin:0 0 7px} .prose ul{margin:0 0 7px;padding-left:18px}
-  figure svg{width:100%;height:auto;max-height:4.2in;display:block;font-family:"Times New Roman",Times,serif}
-  </style></head><body>${rep.parts ? (rep.parts.length > 1 || rep.missing?.length ? contents(rep, date) : "") + rep.parts.map((p, i) => page(p, date, flows(rep.parts[i - 1], p))).join("\n") : page(rep, date)}</body></html>`;
+  figure svg{width:100%;height:auto;max-height:5in;display:block;overflow:visible;font-family:"Times New Roman",Times,serif}
+  </style></head><body>${rep.parts ? (rep.parts.length > 1 || rep.missing?.length ? contents(rep, date, starts) : "") + rep.parts.map((p, i) => page(p, date, flows(rep.parts[i - 1], p), i, steps[i])).join("\n") : page(rep, date, false, 0, steps[0])}</body></html>`;
 }
 
 /** Keep only the shapes we typeset (the renderer is ours, but a bad block shouldn't stop the report). */
 function sanitize(rep) {
   const s = (v, n = 2000) => String(v ?? "").slice(0, n);
   const row = (r) => (Array.isArray(r) ? r.slice(0, 60).map((x) => s(x)) : []);
+  const keyOf = (k) => (Array.isArray(k) ? k : []).slice(0, 40).filter((x) => /^(rgba?\([\d., ]+\)|#[0-9a-f]{3,8})$/i.test(x?.[0])).map((x) => [x[0], s(x[1], 200), /^(dashed|dotted)$/.test(x[2]) ? x[2] : ""]);
   const blocks = (Array.isArray(rep?.blocks) ? rep.blocks : []).slice(0, 300).flatMap((b) => {
     if (b?.type === "table" && Array.isArray(b.rows) && b.rows.length) return [{ type: "table", title: s(b.title, 300), head: Array.isArray(b.head) ? row(b.head) : null, rows: b.rows.slice(0, 1000).map(row), num: Array.isArray(b.num) ? b.num.map(Boolean) : [], more: Number(b.more) || 0 }];
-    if (b?.type === "chart" && /^<svg[\s>]/.test(b.svg)) return [{ type: "chart", svg: String(b.svg), title: s(b.title, 300), half: !!b.half, ratio: b.ratio > 0.1 && b.ratio < 20 ? +b.ratio : 0 }];
+    if (b?.type === "chart" && /^<svg[\s>]/.test(b.svg)) return [{ type: "chart", svg: String(b.svg), title: s(b.title, 300), half: !!b.half, side: !!b.side, key: keyOf(b.key), ratio: b.ratio > 0.1 && b.ratio < 20 ? +b.ratio : 0 }];
     if (b?.type === "image" && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(b.src)) return [{ type: "image", src: b.src, title: s(b.title, 300) }];
-    if (b?.type === "legend" && Array.isArray(b.items)) { const items = b.items.slice(0, 40).filter((x) => /^(rgba?\([\d., ]+\)|#[0-9a-f]{3,8})$/i.test(x?.[0])).map((x) => [x[0], s(x[1], 200)]); return items.length ? [{ type: "legend", items }] : []; }
     if (b?.type === "text" && b.text) return [{ type: "text", text: s(b.text, 20000) }];
-    if ((b?.type === "note" || b?.type === "head") && b.text) return [{ type: b.type, text: s(b.text) }];
+    if (b?.type === "note" && b.text) return [{ type: "note", text: s(b.text) }];
     return [];
   });
   const kind = ["chart", "text", "company"].includes(rep?.kind) ? rep.kind : "";
@@ -102,6 +105,29 @@ function sanitizeDoc(raw) {
   return { code: "RPT", title: String(raw.title || "").slice(0, 120) || "Report", parts, missing: Array.isArray(raw.missing) ? raw.missing.slice(0, 60).map((x) => String(x).slice(0, 120)) : [] };
 }
 
+/** Page count and the page each part starts on, read from a printed PDF (Chromium writes the "#p0" links as named places). */
+function pagesOf(pdf) {
+  const s = pdf.toString("latin1"), objs = new Map([...s.matchAll(/(?:^|\n)(\d+) 0 obj\s*([\s\S]*?)\nendobj/g)].map((m) => [m[1], m[2]])), order = [];
+  const walk = (id) => { const o = objs.get(id) || ""; if (/\/Type\s*\/Pages\b/.test(o)) for (const k of (/\/Kids\s*\[([^\]]*)\]/.exec(o)?.[1] || "").matchAll(/(\d+) 0 R/g)) walk(k[1]); else if (/\/Type\s*\/Page\b/.test(o)) order.push(id); };
+  for (const [id, o] of objs) if (/\/Type\s*\/Pages\b/.test(o) && !/\/Parent\b/.test(o)) walk(id);
+  const starts = []; for (const m of s.matchAll(/\/p(\d+)\s*\[(\d+) 0 R/g)) { const at = order.indexOf(m[2]) + 1; if (at) starts[+m[1]] = at; }
+  return { count: order.length, starts };
+}
+const STEPS = [{ zoom: 0.94 }, { zoom: 0.88 }, { zoom: 0.83 }, { zoom: 0.83, tight: true }]; // tight: smaller charts too
+/**
+ * Shrink a section slightly when that saves it a sheet, so no page carries just a few leftover lines.
+ * `tries`: pagesOf() at full size, then at each of STEPS → the step for every part, null = full size (parts sharing a sheet shrink together).
+ */
+function fit(doc, tries) {
+  const parts = doc.parts || [doc], heads = parts.map((_, i) => i).filter((i) => !(doc.parts && flows(parts[i - 1], parts[i]))), steps = parts.map(() => null);
+  const len = (t, k) => (parts.length === 1 ? t.count - ((t.starts[0] || 1) - 1) : (heads[k + 1] == null ? t.count + 1 : t.starts[heads[k + 1]]) - t.starts[heads[k]]);
+  heads.forEach((h, k) => {
+    const n = len(tries[0], k), j = tries.findIndex((t, i) => i && len(t, k) < n);
+    if (j > 0) for (let i = h; i < (heads[k + 1] ?? parts.length); i++) steps[i] = STEPS[j - 1];
+  });
+  return steps;
+}
+
 function register(ctx) {
   const { app, BrowserWindow, shell } = require("electron");
   async function save(raw) {
@@ -110,12 +136,17 @@ function register(ctx) {
     const testDir = process.env.TICKERKITE_PDF_DIR, tmp = path.join(app.getPath("temp"), `tickerkite-report-${process.pid}-${Date.now()}.html`);
     const w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false } });
     try {
-      fs.writeFileSync(tmp, html(rep));
-      await w.loadFile(tmp);
-      const pdf = await w.webContents.printToPDF({
+      const now = new Date(), n = (rep.parts || [rep]).length;
+      const print = async (opt) => { fs.writeFileSync(tmp, html(rep, now, opt)); await w.loadFile(tmp); return w.webContents.printToPDF({
         preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true, headerTemplate: "<span></span>",
         footerTemplate: `<div style="width:100%;padding:0 .7in;font:7.5px 'Times New Roman',serif;color:#444;display:flex;justify-content:space-between"><span>Tickerkite · data may be delayed · not investment advice</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`
-      });
+      }); };
+      let pdf = await print(); const tries = [pagesOf(pdf)];
+      if (tries[0].count > 1) {
+        for (const s of STEPS) tries.push(pagesOf(await print({ steps: Array(n).fill(s) })));
+        const steps = fit(rep, tries); pdf = await print({ steps });
+        if (rep.parts) pdf = await print({ steps, starts: pagesOf(pdf).starts });
+      }
       const out = freePath(testDir || app.getPath("downloads"), fileName(rep));
       fs.writeFileSync(out, pdf, { flag: "wx" });
       if (!testDir) shell.openPath(out);
@@ -128,4 +159,4 @@ function register(ctx) {
   ctx.ipcMain.handle("report:save", (_e, rep) => save(rep));
 }
 
-module.exports = { register, html, fileName, freePath, sanitize, sanitizeDoc, landscape, flows, prose };
+module.exports = { register, html, fit, pagesOf, fileName, freePath, sanitize, sanitizeDoc, landscape, flows, prose };

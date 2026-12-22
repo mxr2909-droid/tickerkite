@@ -21,8 +21,8 @@
   function fmt(v, span = Math.abs(v)) {
     if (!Number.isFinite(v)) return "—";
     const a = Math.abs(v), sg = v < 0 ? "−" : "";
-    for (const [k, u] of [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e4, "K"]]) if (a >= k && span >= k / 10) return sg + (a / k).toFixed(a / k >= 100 ? 0 : 1) + u;
-    const d = span >= 100 ? 0 : span >= 5 ? 1 : 2;
+    for (const [k, u] of [[1e12, "T"], [1e9, "B"], [1e6, "M"]]) if (a >= k && span >= k / 10) return sg + (a / k).toFixed(a / k >= 100 ? 0 : 1) + u;
+    const d = span >= 100 || a >= 1e4 ? 0 : span >= 5 ? 1 : 2;
     return sg + a.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
   }
   const val = (v) => fmt(v, Math.abs(v) >= 1e4 ? Math.abs(v) : Math.abs(v) >= 1000 ? 100 : 1);
@@ -97,11 +97,14 @@
       g += `<path d="${path(s.P)}" fill="none" stroke="${s.color}" stroke-width="${s.ma ? 1.25 : 2}"${s.ma ? ' stroke-opacity=".5"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
       if (s.ma?.length) g += `<path d="${path(s.ma)}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>`;
     }
+    let tags = ""; // labels go on last, on white, so no line runs through them
+    const halo = `stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"`;
     for (const n of notes) {
-      if (n.type === "h") g += `<line x1="${left}" x2="${left + w}" y1="${f1(Y(n.v))}" y2="${f1(Y(n.v))}" stroke="${SOFT}" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${left + 4}" y="${f1(Y(n.v) - 4)}" fill="${INK}" font-size="10" stroke="#fff" stroke-width="3" paint-order="stroke">${esc([n.text, val(n.v)].filter(Boolean).join(" "))}</text>`;
+      if (n.type === "h") g += `<line x1="${left}" x2="${left + w}" y1="${f1(Y(n.v))}" y2="${f1(Y(n.v))}" stroke="${SOFT}" stroke-width="1.5" stroke-dasharray="6 4"/>`, tags += `<text x="${left + 4}" y="${f1(Y(n.v) - 4)}" fill="${INK}" font-size="10" ${halo}>${esc([n.text, val(n.v)].filter(Boolean).join(" "))}</text>`;
       if (n.type === "t" && n.t2 >= t0 && n.t1 <= t1) g += `<line x1="${f1(X(n.t1))}" y1="${f1(Y(n.v1))}" x2="${f1(X(n.t2))}" y2="${f1(Y(n.v2))}" stroke="${SOFT}" stroke-width="1.5"/>`;
-      if (n.type === "v" && n.t >= t0 && n.t <= t1) { const x = X(n.t), flip = x + wide(n.text, 10) + 8 > left + w; g += `<line x1="${f1(x)}" x2="${f1(x)}" y1="${y}" y2="${y + h}" stroke="${SOFT}" stroke-dasharray="6 4"/>${o.xaxis || o.first ? `<text x="${f1(x + (flip ? -4 : 4))}" y="${y + 10 + (n.row || 0) * 12}" text-anchor="${flip ? "end" : "start"}" fill="${INK}" font-size="10">${esc(n.text)}</text>` : ""}`; }
+      if (n.type === "v" && n.t >= t0 && n.t <= t1) { const x = X(n.t), flip = x + wide(n.text, 10) + 8 > left + w; g += `<line x1="${f1(x)}" x2="${f1(x)}" y1="${y}" y2="${y + h}" stroke="${SOFT}" stroke-dasharray="6 4"/>`; if (o.first) tags += `<rect x="${f1(flip ? x - wide(n.text, 10) - 6 : x + 2)}" y="${y + 1 + (n.row || 0) * 13}" width="${f1(wide(n.text, 10) + 4)}" height="12" fill="#fff"/><text x="${f1(x + (flip ? -4 : 4))}" y="${y + 10 + (n.row || 0) * 13}" text-anchor="${flip ? "end" : "start"}" fill="${INK}" font-size="10" ${halo}>${esc(n.text)}</text>`; }
     }
+    g += tags;
     // name and value at each line's end, pushed apart when they would touch
     const L = S.map((s) => { const p = (s.ma?.length ? s.ma : s.P).at(-1); return { s, x: X(p[0]), y0: Y(p[1]), y: Y(p[1]), text: `${o.names ? cut(s.id, 10) + " " : ""}${s.ma?.length ? "avg " : ""}${val(p[1])}` }; }).sort((a, b) => a.y - b.y);
     for (let i = 1; i < L.length; i++) L[i].y = Math.max(L[i].y, L[i - 1].y + 12);
@@ -115,11 +118,11 @@
   }
 
   /** The chart as { svg, sub, rows, notes }: rows = a table of the numbers behind it; null when nothing can be drawn. */
-  function draw(spec, data, { recessions = [], height = 270, W = 700 } = {}) {
+  function draw(spec, data, { recessions = [], height = 235, W = 700 } = {}) {
     const p = prepare(spec, data); if (!p) return null;
     const { S, t0, t1, style, norm } = p, say = [];
     let body = "", y = 4, H;
-    const legend = (list) => { let x = 0; for (const s of list) { const n = cut(s.name + (s.ma ? ` (bold: ${s.maN}-reading average)` : ""), 90), w = 16 + wide(n) + 14; if (x && x + w > W) { x = 0; y += 15; } body += `<rect x="${f1(x)}" y="${y + 2}" width="10" height="10" fill="${s.color}"/><text x="${f1(x + 15)}" y="${y + 11}" fill="${INK}" font-size="10.5">${esc(n)}</text>`; x += w; } y += 22; };
+    const legend = (list) => { let x = 0; for (const s of list) { const n = cut(s.name + (s.ma ? ` (bold: ${s.maN}-reading average)` : ""), Math.floor((W - 32) / wide("x"))), w = 16 + wide(n) + 14; if (x && x + w > W) { x = 0; y += 15; } body += `<rect x="${f1(x)}" y="${y + 2}" width="10" height="10" fill="${s.color}"/><text x="${f1(x + 15)}" y="${y + 11}" fill="${INK}" font-size="10.5">${esc(n)}</text>`; x += w; } y += 22; };
     if (style === "rank") {
       const R = S.map((s) => ({ s, r: s.P.length > 1 && s.P[0][1] ? (s.P.at(-1)[1] / s.P[0][1] - 1) * 100 : null })).filter((x) => x.r != null).sort((a, b) => b.r - a.r);
       if (!R.length) return null;
@@ -135,7 +138,7 @@
       if (rec?.length) say.push("Shaded: US recessions.");
       const groups = spec.mode === "dual" ? ["L", "R"].map((a) => S.filter((s) => s.axis === a)).filter((g) => g.length) : spec.mode === "panels" || style === "bars" ? S.map((s) => [s]) : [S];
       const thin = style === "bars" ? groups.map(([s]) => { const r = resample(s.P); if (r.every) say.push(`${s.id}: last reading of each ${r.every}.`); return [{ ...s, P: r.P, ma: null }]; }) : groups;
-      const many = thin.length > 1, names = S.length > 1 && !many, h = many ? Math.max(90, Math.min(150, height * 1.5 / thin.length)) : height;
+      const many = thin.length > 1, names = S.length > 1 && !many, h = many ? Math.max(90, Math.min(150, height * 1.35 / thin.length)) : height;
       const right = 14 + Math.max(...thin.flat().map((s) => wide(`${names || thin.some((g) => g.length > 1) ? cut(s.id, 10) + " " : ""}${s.ma ? "avg " : ""}${val(s.P.at(-1)[1])}`, 12)));
       const marks = (spec.notes || []).filter((n) => n.type === "v").sort((a, b) => a.t - b.t).map((n, i) => ({ ...n, row: i % 3 }));
       thin.forEach((g, i) => {
